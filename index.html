@@ -46,10 +46,13 @@ textarea{padding:11px 16px;line-height:1.4;resize:vertical;display:block}
 .hid{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}label:focus-within:has(.hid:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .join{display:grid;grid-template-columns:minmax(0,1fr) auto}.join input{border-right:0}.join .line{min-height:50px}
-.niches{position:relative;padding:0 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.niches::before{content:'';position:absolute;left:0;right:0;top:var(--shelf,300px);height:14px;background:linear-gradient(var(--bar) 0 5px,var(--bar2) 5px)}
-.niche{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;border:0;background:none;padding:0;cursor:pointer;text-decoration:none}
-.niche svg{width:100%;height:auto;display:block}.niche b{padding-top:22px;font-size:20px;line-height:1.15}.niche span{font-size:16px;color:var(--soft)}
+.ways{padding:0 20px;display:grid;gap:12px}
+.way{display:grid;grid-template-columns:104px minmax(0,1fr) 64px;min-height:clamp(116px,17.6dvh,158px);border:2px solid var(--gl);background:var(--arch);text-decoration:none}
+.way>svg{width:104px;height:0;min-height:100%;background:var(--cone)}.way>span{align-self:center;padding:10px 12px 10px 18px}
+.way b{display:block;font:400 30px/1.05 Limelight,Georgia,serif}.way span span{display:block;margin-top:7px;line-height:1.25;color:var(--soft)}
+.way i{display:grid;place-items:center;background:var(--btn);color:var(--on)}
+@media(max-width:395px){.way{grid-template-columns:84px minmax(0,1fr) 52px}.way>svg{width:84px}.way>span{padding:8px 8px 8px 14px}.way b{font-size:26px}.way span span{margin-top:5px;font-size:16px}}
+.way:active{transform:translateY(2px)}.way:active i{padding-left:8px}
 .types{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .types button{height:74px;padding:0;border:1.5px solid var(--offline);background:var(--off);font-size:15px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
 [aria-pressed=true]{background:var(--btn)!important;color:var(--on)!important;border-color:var(--btn)!important}
@@ -114,7 +117,7 @@ const GLASS = {
 };
 const byKind = { wine: 'lightred', beer: 'lager', cocktail: 'coupe', spirit: 'rocks', soft: 'soft' };
 const glassOf = (g, kind) => (GLASS[g] ? g : byKind[kind] || 'coupe');
-const backbar = `<path d="M9 178H107" stroke="var(--gl)" stroke-width="3"/><g transform="translate(26 1.5) scale(.55)">${GLASS.coupe[0]}</g><g transform="translate(3 120) scale(.62)">${wineArt('#B3243F', '#DC5068')}</g><g transform="translate(44 120) scale(.62)">${GLASS.lager[0]}</g>`;
+const pairArt = `<g transform="translate(-6 90) scale(.71)">${wineArt('#B3243F', '#DC5068')}</g><g transform="translate(42 90) scale(.71)">${GLASS.lager[0]}</g>`, moodArt = `<g transform="translate(8.7 48) scale(.85)">${emptyArt}</g>`;
 const arch = (art, top = 62) => raw(`<svg viewBox="0 ${top} 116 ${330 - top}" aria-hidden="true"><path d="M2 330V${top + 60}A56 56 0 0 1 114 ${top + 60}V330Z" fill="var(--arch)" stroke="var(--gl)" stroke-width="2"/><path d="M58 ${top + 14}L104 330H12Z" fill="var(--cone)"/>${art}<path d="M2 330H114" stroke="var(--gl)" stroke-width="3"/></svg>`);
 const smallArch = (g) => arch(g === 'coupe' || g === 'mug' || g === 'rocks' || g === 'highball' || g === 'soft' || GLASS[g] === undefined || /lager|wheat|amber|dark/.test(g) ? GLASS[g][0] : `<g transform="translate(9.3 51) scale(.84)">${GLASS[g][0]}</g>`, 108);
 const ICON = { Any: 'M12 4l2.500 8.500 8.500 2.500-8.500 2.500L12 26l-2.500-8.500L1 15l8.500-2.500z', Wine: 'M4.500 3h15q1 12.500-7.500 14.500q-8.500-2-7.500-14.500zM12 17.500V27M7 27.500h10', Beer: 'M6 8h12l-1.500 19.500h-9zM5.500 8q-1.500-4 2.500-4.500q2-2.500 4.500-1q3.500-1.500 5 1.500q2.500 1 1 4', Cocktail: 'M3 7h18q-1 9-9 9.500q-8-0.500-9-9.500zM12 16.500V27M7 27.500h10', '0%': 'M6.500 9h11l-1.200 18.500h-8.600zM13 9l2.500-7h3.500M7 15h10' };
@@ -587,10 +590,9 @@ function planBox() { const P = S.trip.plan, e = $('#planBox'); if (!e || !P) ret
 const VIEW = {
   home() {
     const u = unrated(), P = S.trip.plan;
-    return h`<h1 style="text-align:center;font-size:37px;line-height:1.08;padding:26px 20px 18px">What’s already decided?</h1>
-<div class="niches">${[['check', clocheArt, 'The food', 'Find a drink'], ['food', backbar, 'The drink', 'Find the food'], ['scene', emptyArt, 'Nothing yet', 'Plan both']].map(([v, a, b, c]) => h`<a class="niche" href="#${v}">${arch(a, 26)}<b>${b}</b><span>${c}</span></a>`)}</div>
-<div class="main" style="padding-top:18px;gap:18px">${S.old ? h`<div class="note"><h2>Your Apps Script is out of date</h2><p>Paste in the newest Code.gs, then deploy it as a new version.</p></div>` : ''}
-<section><h2>In the mood for</h2>${types()}</section>
+    return h`<h1 style="text-align:center;font-size:40px;padding:26px 20px 16px">Start with</h1>
+<nav class="ways" aria-label="Start with">${[['check', clocheArt, 'The food', 'Find a drink for it'], ['food', pairArt, 'The drink', 'Find food for it'], ['scene', moodArt, 'A mood', 'Plan food and drinks']].map(([to, art, name, then]) => h`<a class="way" href="#${to}"><svg viewBox="0 100 116 226" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${raw(art)}</svg><span><b>${name}</b><span>${then}</span></span><i><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></a>`)}</nav>
+<div class="main" style="padding-top:22px;gap:14px;justify-content:center">${S.old ? h`<div class="note"><h2>Your Apps Script is out of date</h2><p>Paste in the newest Code.gs, then deploy it as a new version.</p></div>` : ''}
 <form class="join" data-form="ask">${field('ask', S.ask.q, 'Or just ask', 'Ask anything')}<button class="line short" type="submit">Ask</button></form>
 <div>${P ? h`<a class="row" href="#plan" style="min-height:48px;text-decoration:none"><span>${P.title}</span><span class="link" style="display:flex;align-items:center">Open</span></a>` : ''}${u ? h`<a class="row" href="#log" data-do="open:${u.id}" style="min-height:48px;text-decoration:none"><span>${u.place || day(u.date)}</span><span class="link" style="display:flex;align-items:center">Rate it</span></a>` : ''}</div></div>${tabs('home')}`;
   },
@@ -702,7 +704,6 @@ function render() {
   const dark = S.theme === 'Dark' || (S.theme === 'Auto' && matchMedia('(prefers-color-scheme: dark)').matches); $('meta[name=theme-color]').content = dark ? '#07241E' : '#E4F0E8';
   $('#app').innerHTML = val(VIEW[name]()); last = name; scrollTo(0, y);
   if (name === 'signin') googleButton(dark);
-  const n = $('.niche svg'); if (n) { const set = () => { const e = $('.niche svg'); if (e) $('.niches').style.setProperty('--shelf', e.getBoundingClientRect().height + 'px'); }; set(); requestAnimationFrame(set); }
 }
 
 // ---------------------------------------------------------------- taps and typing
@@ -722,7 +723,7 @@ const DO = {
   match() { work('match', match); }, plan() { work('plan', plan); }, food() { work('food', (s) => findFood(s, false)); }, scene() { work('scene', setScene); }, ask() { work('ask', askIt); },
   swap(i) { const P = S.trip.plan, q = P.slots[i], busy = P.slots.filter((z) => z !== q).map((z) => now(z).id || now(z).name); for (let k = 1; k <= q.options.length; k++) { const j = (q.at + k) % q.options.length, o = q.options[j]; if (!o.gone && !busy.includes(o.id || o.name)) { q.at = j; break; } } P.swapped = ''; keep(); planBox(); const b = document.querySelector('[data-do="swap:' + i + '"]'); if (b) b.focus({ preventScroll: true }); },
   pour(i) { S.scene.pick = +i; keep(); redo('#sceneBox', sceneBox()); }, bottle(i) { S.food.text = S.food.found[i]; render(); }, newDrink() { S.food.res = null; S.food.found = []; keep(); render(); }, nophoto() { S.ask.photo = null; foot(); },
-  ordered() { const P = S.trip.plan; logNight(S.trip.place, P.slots.flatMap((q) => q.dishes.map((d) => ({ name: d, type: 'Dish', style: '', price: null, again: '' }))).concat(P.slots.map(now).map((o) => ({ name: (o.name + ' ' + (o.vintage || '')).trim(), type: typeOf(o.kind), style: o.style, price: o.price || null, again: '' })))); S.trip = { ...freshTrip(), order: S.trip.order }; S.menu = freshMenu(); ROWS = null; keep(); go('log'); },
+  ordered() { const P = S.trip.plan; logNight(S.trip.place, P.slots.flatMap((q) => q.dishes.map((d) => ({ name: d, type: 'Dish', style: '', price: null, again: '' }))).concat(P.slots.map(now).map((o) => ({ name: (o.name + ' ' + (o.vintage || '')).trim(), type: typeOf(o.kind), style: o.style, price: o.price || null, again: '' })))); S.trip = { ...freshTrip(), order: S.trip.order }; S.menu = freshMenu(); S.kind = 'Any'; ROWS = null; keep(); go('log'); },
   hadIt() { const s = S.scene, o = s.res.options[s.pick]; logNight('At home', [{ name: o.name, type: typeOf(o.kind), style: o.style || '', price: null, again: '' }]); go('log'); },
   async share() { const s = S.scene, o = s.res.options[s.pick], t = o.name + ' for ' + s.people + '\n' + shopping(o, s.people * s.each).map((x) => '- ' + x.item + (x.amt ? ', ' + x.amt : '')).join('\n'); try { if (navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); toast('Copied'); } } catch (e) { /* closed the share sheet */ } },
   rate(i, a) { const n = S.nights.find((x) => x.id === S.night), it = n.items[i]; it.again = it.again === a ? '' : a; document.querySelectorAll('.rate')[i].querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.do === 'rate:' + i + ':' + it.again)); saveNight(n); const e = $('#sync'); if (e) e.textContent = 'Saving'; },
