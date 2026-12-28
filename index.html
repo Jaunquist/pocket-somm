@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07241E">
-<title>Table Notes</title>
+<title>Pocket Somm</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -84,14 +84,16 @@ textarea{padding:11px 16px;line-height:1.4;resize:vertical;display:block}
 <svg id="rays" viewBox="0 0 412 892" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M206 -30L1706.0 -30.0L1683.2 230.5ZM206 -30L1615.5 483.0L1505.0 720.0ZM206 -30L1355.1 934.2L1170.2 1119.1ZM206 -30L956.0 1269.0L719.0 1379.5ZM206 -30L466.5 1447.2L206.0 1470.0ZM206 -30L-54.5 1447.2L-307.0 1379.5ZM206 -30L-544.0 1269.0L-758.2 1119.1ZM206 -30L-943.1 934.2L-1093.0 720.0ZM206 -30L-1203.5 483.0L-1271.2 230.5Z" fill="var(--ray)"/></svg>
 <div id="app"></div>
 <div id="toast" role="status" hidden></div>
+<script src="config.js"></script>
 <script>
 'use strict';
-const NEEDS = 1;                       // the Code.gs version this page expects
+const NEEDS = 2;                       // the Code.gs version this page expects
+const HOME = String((window.CONFIG || {}).script || '').trim();   // your web app address, from config.js
 const raw = (s) => ({ raw: String(s) }), esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const val = (x) => (x == null || x === false || x === '' ? '' : Array.isArray(x) ? x.map(val).join('') : typeof x === 'object' && 'raw' in x ? x.raw : esc(x));
 const h = (s, ...v) => raw(s.reduce((o, p, i) => o + p + (i < v.length ? val(v[i]) : ''), ''));
 const $ = (q) => document.querySelector(q);
-const store = { get(k, d) { try { const v = localStorage.getItem('tn.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('tn.' + k, JSON.stringify(v)); } catch (e) { /* storage is full or off */ } } };
+const store = { get(k, d) { try { const v = localStorage.getItem('pocketsomm.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('pocketsomm.' + k, JSON.stringify(v)); } catch (e) { /* storage is full or off */ } } };
 
 // ---- drawings
 const FOOT = '<ellipse cx="58" cy="318" rx="30" ry="5" fill="var(--gl)"/>', GL = 'fill="var(--glass)" stroke="var(--gl)" stroke-width="2.5"', SHINE = 'stroke="#FFFFFF" stroke-linecap="round" fill="none"';
@@ -312,7 +314,7 @@ function findLines(px, w, h) {
 const freshMenu = () => ({ pages: 0, groups: [], named: [], strips: 0, look: '', over: {}, photos: new Map() });
 const freshTrip = () => ({ place: '', dishes: [], order: 'glass', caps: '', n: 0, plan: null, courses: { starters: 2, mains: 1, desserts: 0 }, at: Date.now() });
 const S = {
-  conn: store.get('conn', { url: '', passcode: '' }), kind: 'Any', theme: store.get('theme', 'Auto'), rules: store.get('rules', [{ on: true, rule: 'Dry over sweet' }, { on: true, rule: 'Include the service charge' }, { on: true, rule: 'Low tannin with spicy food' }, { on: true, rule: 'Mix wine, beer and cocktails' }]),
+  me: store.get('me', null), after: '', google: '', kind: 'Any', theme: store.get('theme', 'Auto'), rules: store.get('rules', [{ on: true, rule: 'Dry over sweet' }, { on: true, rule: 'Include the service charge' }, { on: true, rule: 'Low tannin with spicy food' }, { on: true, rule: 'Mix wine, beer and cocktails' }]),
   nights: store.get('nights', []), queue: store.get('queue', []), old: false, menu: freshMenu(), trip: freshTrip(), busy: '', err: {}, list: { q: '', show: 'All' },
   food: { text: '', found: [], mode: 0, res: null }, scene: { mood: '', where: 0, people: 2, each: 2, res: null, pick: 0 }, ask: { q: '', log: [], photo: null }, night: '', add: 'Wine'
 };
@@ -335,13 +337,13 @@ const SAY = {
   busy: 'Google’s Gemini is overloaded. Try again in a minute.', limit: 'That was too many requests at once. Wait a minute, then try again.', day: 'Today’s free Gemini requests are used up. They reset at about 4pm in Manila.',
   net: 'I couldn’t reach your Apps Script. Check your signal, then try again.', long: 'There’s too much on those pages for one go. Add them two at a time.', unclear: 'Gemini gave an answer I couldn’t read. Try again.'
 };
-async function call(action, extra = {}, conn = S.conn) {
-  if (!conn.url) { const e = new Error('Connect your Sheet first.'); e.code = 'connect'; throw e; }
+function signedOut() { S.me = null; store.set('me', null); if (location.hash !== '#signin') { S.after = location.hash; toast('Please sign in again.'); go('signin'); } }
+async function call(action, extra = {}) {
   const stop = new AbortController(), t = setTimeout(() => stop.abort(), 240000);
   let j;
-  try { const r = await fetch(conn.url, { method: 'POST', signal: stop.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, passcode: conn.passcode, ...extra }) }); j = await r.json(); } catch (x) { const e = new Error(SAY.net); e.code = 'net'; throw e; } finally { clearTimeout(t); }
+  try { const r = await fetch(HOME, { method: 'POST', signal: stop.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, session: (S.me || {}).session, ...extra }) }); j = await r.json(); } catch (x) { const e = new Error(SAY.net); e.code = 'net'; throw e; } finally { clearTimeout(t); }
   S.old = (j.version || 0) < NEEDS;
-  if (!j.ok) { const e = new Error(SAY[j.code] || j.message || 'Something went wrong. Try again.'); e.code = j.code; throw e; }
+  if (!j.ok) { const e = new Error(SAY[j.code] || j.message || 'Something went wrong. Try again.'); e.code = j.code; if (j.code === 'signin' && action !== 'signin') signedOut(); throw e; }
   return j;
 }
 const ai = async (job, data, images) => (await call('ai', { job, data, images })).result || {};
@@ -351,25 +353,25 @@ const context = () => { const t = tasteOf(S.nights); return { rules: S.rules.fil
 async function work(name, job) {
   if (S.busy) return; const from = location.hash;
   S.busy = name; S.err[name] = ''; foot();
-  try { await job(() => location.hash === from); } catch (e) { if (e.code === 'connect') { toast('Connect your Sheet first.'); go('connect'); } else S.err[name] = e.message; }
+  try { await job(() => location.hash === from); } catch (e) { if (e.code !== 'signin') S.err[name] = e.message; }
   S.busy = ''; foot(); keep();
 }
 
 async function sync() {
-  if (sync.on || !S.conn.url) return; sync.on = true;
+  if (sync.on || !S.me) return; sync.on = true;
   try { while (S.queue.length) { const q = S.queue[0]; await call(q.action, q.action === 'save' ? { night: S.nights.find((n) => n.id === q.id) } : q.action === 'delete' ? { id: q.id } : { rules: S.rules }); S.queue.shift(); store.set('queue', S.queue); } } catch (e) { if (e.code === 'bad') { S.queue.shift(); store.set('queue', S.queue); } }
   sync.on = false; const el = $('#sync'); if (el) el.textContent = syncText();
 }
 const syncText = () => (S.queue.length ? 'Saved on this phone. It goes to your Sheet when you’re online.' : 'Saved to your Sheet.');
 function later(action, id) { S.queue = S.queue.filter((q) => !(q.action === action && q.id === id)); if (action === 'delete') S.queue = S.queue.filter((q) => q.id !== id); S.queue.push({ action, id }); store.set('queue', S.queue); clearTimeout(later.t); later.t = setTimeout(sync, 1200); }
 async function hello() {
-  if (!S.conn.url) return;
+  if (!S.me) return;
   try {
     await sync(); if (S.queue.length) return;
     const j = await call('hello'); if (S.queue.length) return;
     S.nights = j.nights; if (j.rules.length) S.rules = j.rules; store.set('nights', S.nights); store.set('rules', S.rules);
     if (['', '#home', '#log', '#taste'].includes(location.hash) && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName)) render();
-  } catch (e) { if (S.old || e.code === 'passcode') render(); }
+  } catch (e) { if (S.old) render(); }
 }
 
 // ---------------------------------------------------------------- photos
@@ -390,7 +392,6 @@ async function paint(c) {   // thick red over each strike, and a strip cut aroun
 }
 
 async function addPhotos(files) {
-  if (!S.conn.url) { toast('Connect your Sheet first.'); go('connect'); return; }
   const M = S.menu, mine = [], strips = [];
   for (let i = 0; i < files.length; i += 4) { const g = { id: 'g' + M.groups.length, pages: [], state: 'getting ready', rows: [], problems: [], service: 0, err: '' }; files.slice(i, i + 4).forEach(() => g.pages.push(++M.pages)); M.groups.push(g); mine.push(g); }
   menuBox(); let next = 0; const reads = [];
@@ -588,7 +589,7 @@ const VIEW = {
     const u = unrated(), P = S.trip.plan;
     return h`<h1 style="text-align:center;font-size:37px;line-height:1.08;padding:26px 20px 18px">What’s already decided?</h1>
 <div class="niches">${[['check', clocheArt, 'The food', 'Find a drink'], ['food', backbar, 'The drink', 'Find the food'], ['scene', emptyArt, 'Nothing yet', 'Plan both']].map(([v, a, b, c]) => h`<a class="niche" href="#${v}">${arch(a, 26)}<b>${b}</b><span>${c}</span></a>`)}</div>
-<div class="main" style="padding-top:18px;gap:18px">${!S.conn.url ? h`<div class="note"><h2>One step first</h2><p>Connect the app to your Google Sheet. It takes a minute.</p><a class="solid" href="#connect">Connect</a></div>` : S.old ? h`<div class="note"><h2>Your Apps Script is out of date</h2><p>Paste in the newest Code.gs, then deploy it as a new version.</p></div>` : ''}
+<div class="main" style="padding-top:18px;gap:18px">${S.old ? h`<div class="note"><h2>Your Apps Script is out of date</h2><p>Paste in the newest Code.gs, then deploy it as a new version.</p></div>` : ''}
 <section><h2>In the mood for</h2>${types()}</section>
 <form class="join" data-form="ask">${field('ask', S.ask.q, 'Or just ask', 'Ask anything')}<button class="line short" type="submit">Ask</button></form>
 <div>${P ? h`<a class="row" href="#plan" style="min-height:48px;text-decoration:none"><span>${P.title}</span><span class="link" style="display:flex;align-items:center">Open</span></a>` : ''}${u ? h`<a class="row" href="#log" data-do="open:${u.id}" style="min-height:48px;text-decoration:none"><span>${u.place || day(u.date)}</span><span class="link" style="display:flex;align-items:center">Rate it</span></a>` : ''}</div></div>${tabs('home')}`;
@@ -660,10 +661,10 @@ ${rest.length ? h`<section><h2>Other nights</h2><ul class="list">${rest.slice(0,
 ${t.all.length ? h`<section style="gap:6px"><h2>What you’d order again</h2><ul>${t.all.slice(0, 8).map((x) => h`<li class="taste" style="border-top:1px solid var(--hair)"><span>${x.name}</span><span class="dots" aria-hidden="true">${x.total <= 6 ? Array.from({ length: x.total }, (_, i) => h`<i style="background:${i < x.again ? dotColour(x) : 'transparent'}"></i>`) : ''}</span><span class="soft small">${x.again} of ${x.total}</span></li>`)}</ul></section>` : ''}
 <section style="gap:4px"><h2>Always apply</h2>${S.rules.map((r, i) => h`<label class="check"><span>${r.rule}</span><input type="checkbox" data-rule="${i}"${raw(r.on ? ' checked' : '')}></label>`)}<form class="join" data-form="rule" style="margin-top:6px"><input type="text" id="rule" placeholder="Add a rule" aria-label="Add a rule" autocomplete="off"><button class="line short" type="submit">Add</button></form></section>
 <section><h2>Theme</h2>${seg('theme', ['Auto', 'Light', 'Dark'], ['Auto', 'Light', 'Dark'].indexOf(S.theme))}</section>
-<div class="row"><span class="soft small">${S.conn.url ? 'Connected to your Sheet' : 'Not connected yet'}</span><a class="link r" href="#connect" style="display:flex;align-items:center">${S.conn.url ? 'Change' : 'Connect'}</a></div></div>${tabs('taste')}`;
+<div class="row"><span class="soft small" style="overflow-wrap:anywhere">Signed in as ${S.me.email}</span><button class="link r" type="button" data-do="signout" style="flex:none">Sign out</button></div></div>${tabs('taste')}`;
   },
-  connect() {
-    return h`${head('Connect your Sheet', '', 'home')}<div class="main"><section><h2>Web app address</h2><input type="url" id="url" value="${S.conn.url}" placeholder="https://script.google.com/macros/s/…/exec" aria-label="Web app address" autocomplete="off"><p class="soft small">Apps Script gives you this when you deploy. It ends in /exec.</p></section><section><h2>Passcode</h2><input type="password" id="pass" value="${S.conn.passcode}" aria-label="Passcode" autocomplete="off"><p class="soft small">The one you chose from the Table Notes menu in your Sheet. Both stay on this phone.</p></section></div>${withFoot(() => main('connect', 'Connect', 'Connecting'))}`;
+  signin() {
+    return h`<div class="main" style="justify-content:center;align-items:center;text-align:center;gap:20px"><div style="width:148px">${arch(GLASS.coupe[0], 62)}</div><h1 style="font-size:42px">Pocket Somm</h1><p class="soft" style="max-width:300px">Sign in with the Google account that owns your Sheet.</p><div id="google" style="min-height:44px;color-scheme:light"></div><p id="signinNote" role="status">${S.google}</p></div>`;
   }
 };
 const dotColour = (x) => { const s = norm(x.name); if (x.type === 'Beer') return GLASS[/wheat|wit|weiss|hefe/.test(s) ? 'wheat' : /stout|porter|dark/.test(s) ? 'dark' : /ipa|amber|pale|bock|ale/.test(s) ? 'amber' : 'lager'][1]; if (x.type === 'Wine') return GLASS[/champ|spark|prosecco|cava|cremant/.test(s) ? 'sparkling' : /rose/.test(s) ? 'rose' : /white|blanc|chard|riesl|pinot gri|chenin|albar|semillon|gewurz|viogn|rouss|sancerre|chablis|verment/.test(s) ? 'white' : /pinot|gamay|light|beaujolais|dolcetto/.test(s) ? 'lightred' : 'red'][1]; return GLASS[x.type === 'Soft' ? 'soft' : 'coupe'][1]; };
@@ -672,13 +673,35 @@ function sceneBox() { const s = S.scene, r = s.res; if (!r) return ''; const n =
 const rateRow = (it, i) => { const k = RATE[it.type] || RATE.Dish; return h`<section style="gap:7px"><div class="row" style="align-items:baseline"><h2 style="font-size:20px;overflow-wrap:anywhere">${it.name}</h2><span class="soft small" style="flex:none">${it.type === 'Soft' ? 'No alcohol' : it.type}</span></div><div class="rate" role="group" aria-label="${it.name}">${['Again', 'Fine', 'No'].map((a, j) => h`<button type="button" data-do="rate:${i}:${a}"${press(it.again === a)}><svg width="30" height="38" viewBox="0 0 24 30" aria-hidden="true">${j < 2 && h`<path d="${k[j + 1]}" fill="${it.type === 'Wine' && GLASS ? dotColour({ type: 'Wine', name: (it.style || '') + ' ' + it.name }) : k[3]}"/>`}<path d="${k[0]}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>${a}</button>`)}</div></section>`; };
 const addForm = () => h`<form data-form="add" style="display:grid;gap:8px"><h2>Add something you had</h2><div class="join"><input type="text" id="had" placeholder="Name" aria-label="Name of the dish or drink" autocomplete="off" style="border-right:1.5px solid var(--ink)"><select id="hadType" aria-label="Type" style="width:auto;border-left:0;padding:0 10px">${['Wine', 'Beer', 'Cocktail', 'Soft', 'Dish'].map((t) => h`<option value="${t}"${raw(S.add === t ? ' selected' : '')}>${t === 'Soft' ? 'No alcohol' : t}</option>`)}</select></div><div class="join"><input type="text" id="hadStyle" placeholder="Style, such as Pinot Noir" aria-label="Style" autocomplete="off"><button class="line short" type="submit">Add</button></div></form>`;
 
+// ---------------------------------------------------------------- Google sign-in
+const say = (t) => { S.google = t; const e = $('#signinNote'); if (e) e.textContent = t; };
+let ready;
+function googleReady() {     // Google's own button, loaded only when you need to sign in
+  if (!ready) ready = (async () => {
+    const [j] = await Promise.all([call('start'), new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = ok; s.onerror = () => no(new Error('Google sign-in didn’t load. Check your signal, then reload the page.')); document.head.append(s); })]);
+    google.accounts.id.initialize({ client_id: j.clientId, callback: signedIn, use_fedcm_for_button: true });
+  })().catch((e) => { ready = null; throw e; });
+  return ready;
+}
+async function googleButton(dark) {
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(HOME)) { say('Almost there. Open config.js in your repo and paste in your web app address, the one that ends in /exec.'); return; }
+  if (!ready) say('Getting ready');
+  try { await googleReady(); if (S.google === 'Getting ready') say(''); const b = $('#google'); if (b) google.accounts.id.renderButton(b, { type: 'standard', theme: dark ? 'filled_black' : 'outline', size: 'large', text: 'signin_with', shape: 'rectangular', width: '260' }); } catch (e) { say(S.old ? 'Your Apps Script is out of date. Paste in the newest Code.gs, then deploy it as a new version.' : e.code === 'net' ? 'I couldn’t reach your Apps Script. Check your signal. If this is your first time, check that its access is set to Anyone and that the address in config.js is right.' : e.message); }
+}
+async function signedIn(r) {
+  say('Signing you in');
+  try { const j = await call('signin', { credential: r.credential }); S.me = { email: j.email, session: j.session }; store.set('me', S.me); S.google = ''; const to = S.after.slice(1); S.after = ''; go(to && to !== 'signin' ? to : 'home'); hello(); sync(); } catch (e) { say(e.message); }
+}
+
 let last = '';
 function render() {
-  const v = (location.hash.slice(1) || 'home').split('/')[0], name = VIEW[v] ? v : 'home', y = last === name ? scrollY : 0;
+  const v = (location.hash.slice(1) || 'home').split('/')[0]; if (!S.me && v !== 'signin') S.after = location.hash;
+  const name = !S.me ? 'signin' : VIEW[v] && v !== 'signin' ? v : 'home', y = last === name ? scrollY : 0;
   if (name === 'menu' && last && last !== 'menu') S.back = last; footNow = null;
   document.documentElement.style.colorScheme = S.theme === 'Auto' ? '' : S.theme.toLowerCase();
   const dark = S.theme === 'Dark' || (S.theme === 'Auto' && matchMedia('(prefers-color-scheme: dark)').matches); $('meta[name=theme-color]').content = dark ? '#07241E' : '#E4F0E8';
   $('#app').innerHTML = val(VIEW[name]()); last = name; scrollTo(0, y);
+  if (name === 'signin') googleButton(dark);
   const n = $('.niche svg'); if (n) { const set = () => { const e = $('.niche svg'); if (e) $('.niches').style.setProperty('--shelf', e.getBoundingClientRect().height + 'px'); }; set(); requestAnimationFrame(set); }
 }
 
@@ -704,7 +727,12 @@ const DO = {
   async share() { const s = S.scene, o = s.res.options[s.pick], t = o.name + ' for ' + s.people + '\n' + shopping(o, s.people * s.each).map((x) => '- ' + x.item + (x.amt ? ', ' + x.amt : '')).join('\n'); try { if (navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); toast('Copied'); } } catch (e) { /* closed the share sheet */ } },
   rate(i, a) { const n = S.nights.find((x) => x.id === S.night), it = n.items[i]; it.again = it.again === a ? '' : a; document.querySelectorAll('.rate')[i].querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.do === 'rate:' + i + ':' + it.again)); saveNight(n); const e = $('#sync'); if (e) e.textContent = 'Saving'; },
   open(id) { S.night = id; S.sure = ''; if (location.hash === '#log') { last = ''; render(); } }, drop(id) { if (S.sure !== id) { S.sure = id; render(); return; } S.nights = S.nights.filter((n) => n.id !== id); store.set('nights', S.nights); later('delete', id); S.night = S.sure = ''; last = ''; render(); },
-  connect() { const c = { url: $('#url').value.trim(), passcode: $('#pass').value.trim() }; work('connect', async () => { if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(c.url)) throw new Error('That address doesn’t look right. It starts with https://script.google.com and ends in /exec.'); let j; try { j = await call('hello', {}, c); } catch (e) { if (e.code === 'net' && navigator.onLine) throw new Error('I couldn’t reach that address. In Apps Script, check that the web app’s access is set to Anyone, then copy the address again.'); throw e; } S.conn = c; store.set('conn', c); const mine = S.nights.filter((n) => !j.nights.some((x) => x.id === n.id)); S.nights = mine.concat(j.nights); if (j.rules.length) S.rules = j.rules; store.set('nights', S.nights); store.set('rules', S.rules); mine.forEach((n) => later('save', n.id)); toast('Connected'); go('home'); }); }
+  async signout() {
+    await sync(); if (S.queue.length) { toast('Some ratings aren’t in your Sheet yet. Get online, then sign out.'); return; }
+    try { await call('signout'); } catch (e) { /* signed out on this phone either way */ }
+    try { if (window.google) google.accounts.id.disableAutoSelect(); Object.keys(localStorage).filter((k) => k.startsWith('pocketsomm.') && k !== 'pocketsomm.theme').forEach((k) => localStorage.removeItem(k)); } catch (e) { /* storage is off */ }
+    S.me = null; location.hash = ''; location.reload();
+  }
 };
 function dishesChanged() { redo('#dishBox', dishBox()); const o = $('#o-n'); if (o) o.textContent = slotCount(); keep(); }
 const TYPE = {
