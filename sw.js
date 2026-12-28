@@ -1,7 +1,7 @@
 // Keeps the app opening without a signal. Your newest upload is used whenever you are online.
-const CACHE = 'table-notes-1';
-self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', 'index.html', 'manifest.webmanifest', 'icon-192.png'])).then(() => self.skipWaiting())); });
-self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('table-notes-') && n !== CACHE).map((n) => caches.delete(n)))).then(() => self.clients.claim())); });
+const CACHE = 'pocket-somm-1';
+self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon-192.png'])).then(() => self.skipWaiting())); });
+self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('pocket-somm-') && n !== CACHE).map((n) => caches.delete(n)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET') return;

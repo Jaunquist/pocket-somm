@@ -1,6 +1,6 @@
 {
-  "name": "Table Notes",
-  "short_name": "Table Notes",
+  "name": "Pocket Somm",
+  "short_name": "Pocket Somm",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
