@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07241E">
+<title>Table Notes</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Limelight&family=Jost:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#E4F0E8,#07241E);--ray:light-dark(#D5E7DB,#0C332B);--ink:light-dark(#0A3029,#F3E3B8);--soft:light-dark(#3C5A51,#C9D8C6);--hair:light-dark(#A3C0B1,#3D6A5B);
+--arch:light-dark(#FFFFFF,#124A3D);--cone:light-dark(#DCEDE2,#1D6352);--glass:light-dark(#F1F8F3,#0E3A30);--gl:light-dark(#0A3029,#F3E3B8);--panel:light-dark(#FFFFFF,#124A3D);
+--btn:light-dark(#0F4A3D,#F3E3B8);--on:light-dark(#FFFFFF,#07241E);--field:light-dark(#FFFFFF,#07241E);--ph:light-dark(#55706A,#A9C2B4);--off:light-dark(#FFFFFF,#0E3A30);--offline:light-dark(#7C9E8F,#5E8776);
+--card:light-dark(#FFFFFF,#F3E3B8);--cardink:light-dark(#0A3029,#07241E);--cardsoft:light-dark(#3C5A51,#3B4F42);--brass:light-dark(#E6C36F,#F3E3B8);--brass2:light-dark(#B98F38,#CDB777);--bar:light-dark(#E6C36F,#F3E3B8);--bar2:light-dark(#A37C2C,#B99F5C);--bad:light-dark(#A3221B,#FFB3A3)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:17px/1.3 Jost,Futura,system-ui,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit;border-radius:0}
+button,a,label{touch-action:manipulation}
+a{color:inherit}h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+#rays{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#app{position:relative;max-width:480px;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column}
+.lim,h1,h3.d{font-family:Limelight,Georgia,serif;font-weight:400;line-height:1.1;text-wrap:balance}
+header{position:relative;padding:22px 54px 0;text-align:center}
+header h1{font-size:32px}header p{margin-top:7px;color:var(--soft)}
+.back{position:absolute;left:6px;top:16px;width:48px;height:48px;display:grid;place-items:center;border:0;background:none;padding:0}
+.main{flex:1;padding:20px 20px 24px;display:flex;flex-direction:column;gap:24px}
+section{display:flex;flex-direction:column;gap:10px}
+h2{font-size:18px;font-weight:600;line-height:1.2}
+.soft{color:var(--soft)}.small{font-size:16px}b,strong{font-weight:600}
+.foot{position:sticky;bottom:0;padding:14px 20px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 14px);display:grid;gap:10px}
+.foot.two{grid-template-columns:repeat(2,minmax(0,1fr))}.foot .err{grid-column:1/-1}
+.solid,.line{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;padding:8px 14px;font-size:18px;font-weight:600;line-height:1.15;text-align:center;text-decoration:none;cursor:pointer}
+.solid{border:0;background:var(--btn);color:var(--on)}.line{border:1.5px solid var(--ink);background:var(--field);color:var(--ink)}
+.solid:disabled{opacity:.6;cursor:default}.short{width:auto;min-height:46px;font-size:17px;padding:6px 16px;white-space:nowrap}
+.link{min-height:44px;border:0;background:none;padding:0;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer;text-align:left}
+.link.r{text-align:right}
+input[type=text],input[type=password],input[type=url],input[type=search],textarea,select{width:100%;min-height:50px;border:1.5px solid var(--ink);padding:0 16px;background:var(--field);color:var(--ink);outline-offset:2px}
+textarea{padding:11px 16px;line-height:1.4;resize:vertical;display:block}
+::placeholder{color:var(--ph);opacity:1}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hid{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}label:focus-within:has(.hid:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.join{display:grid;grid-template-columns:minmax(0,1fr) auto}.join input{border-right:0}.join .line{min-height:50px}
+.niches{position:relative;padding:0 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.niches::before{content:'';position:absolute;left:0;right:0;top:var(--shelf,300px);height:14px;background:linear-gradient(var(--bar) 0 5px,var(--bar2) 5px)}
+.niche{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;border:0;background:none;padding:0;cursor:pointer;text-decoration:none}
+.niche svg{width:100%;height:auto;display:block}.niche b{padding-top:22px;font-size:20px;line-height:1.15}.niche span{font-size:16px;color:var(--soft)}
+.types{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.types button{height:74px;padding:0;border:1.5px solid var(--offline);background:var(--off);font-size:15px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+[aria-pressed=true]{background:var(--btn)!important;color:var(--on)!important;border-color:var(--btn)!important}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border:1.5px solid var(--ink)}
+.seg button{min-height:46px;padding:4px;border:0;background:var(--field);font-weight:600;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 4px 0 14px;background:var(--panel);font-weight:500}
+.chip button{width:40px;height:44px;border:0;background:none;padding:0;font-size:22px;line-height:1;cursor:pointer}
+.tap{min-height:44px;padding:8px 14px;border:1.5px solid var(--offline);background:var(--off);font-weight:500;cursor:pointer;text-align:left}
+.step{display:flex;align-items:center;gap:4px}.step button{width:46px;height:46px;padding:0;border:1.5px solid var(--ink);background:var(--field);font-size:26px;line-height:1;cursor:pointer}.step output{width:46px;text-align:center;font-size:24px;font-weight:600}
+.note{background:var(--panel);border-top:3px solid var(--brass2);padding:14px 16px 15px;display:flex;flex-direction:column;gap:8px;font-size:16px}
+.err{background:var(--panel);border-top:3px solid var(--bad);padding:12px 16px;font-size:16px}
+.menu{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:14px;align-items:center}
+.bar{height:6px;background:var(--hair)}.bar i{display:block;height:100%;background:var(--btn);transition:width .4s}
+.pick{display:grid;grid-template-columns:86px minmax(0,1fr);gap:18px;align-items:center}.pick>svg{width:86px;height:auto}
+.pick h3{font-size:23px;margin-bottom:8px;overflow-wrap:anywhere}.pick .in{border-top:1.5px solid var(--ink);padding-top:8px}.pick .n{display:block;font-size:19px;line-height:1.2;overflow-wrap:anywhere}.pick .w{display:block;margin-top:3px;font-size:16px;line-height:1.25;color:var(--soft)}.pick .p{font-size:20px}
+.list>li{border-top:1px solid var(--hair);padding:12px 0}.list>li:last-child{border-bottom:1px solid var(--hair)}
+.food{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px}.food>span{padding-top:3px;font-weight:600;font-size:16px;color:var(--soft)}.food h3{font-size:23px}.food p{margin-top:5px;color:var(--soft)}
+.opt{display:grid;grid-template-columns:58px minmax(0,1fr);gap:16px;align-items:center;width:100%;border:0;background:none;padding:0;text-align:left;cursor:pointer}.opt svg{width:58px;height:auto}.opt h3{font-size:23px}.opt p{margin:4px 0 3px;font-size:16px;color:var(--soft)}
+.serve{flex:1;margin:24px 20px 0;background:var(--card);color:var(--cardink);padding:30px 26px 22px;display:flex;flex-direction:column;box-shadow:inset 0 0 0 7px var(--card),inset 0 0 0 9px var(--cardink)}
+.serve h1{font-size:40px;line-height:1.05;margin-bottom:24px}.serve li{padding:16px 0;border-top:1.5px solid var(--cardink);font-size:25px;line-height:1.15;font-weight:600;overflow-wrap:anywhere}.serve li span{display:block;margin-top:4px;font-size:18px;font-weight:400;color:var(--cardsoft)}.serve ul{border-bottom:1.5px solid var(--cardink);margin-bottom:auto}.serve p{margin-top:22px;font-size:20px}
+.rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rate button{min-height:62px;padding:0;border:1.5px solid var(--offline);background:var(--off);font-weight:600;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer}
+.taste{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) auto;align-items:center;gap:10px;min-height:48px}.dots{display:flex;gap:5px}.dots i{width:19px;height:19px;border-radius:50%;border:1.5px solid var(--gl)}
+.check{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;cursor:pointer}.check input{width:24px;height:24px;margin:0;accent-color:var(--btn);flex:none}
+.tabs{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:6px 20px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--hair);background:var(--bg)}
+.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;text-decoration:none;font-size:14px;color:var(--soft)}.tabs a[aria-current]{color:var(--ink);font-weight:700}.tabs svg{stroke-width:1.8}.tabs a[aria-current] svg{stroke-width:2.6}
+#toast{position:fixed;left:50%;bottom:96px;translate:-50% 0;width:max-content;max-width:min(440px,calc(100% - 40px));background:var(--ink);color:var(--bg);padding:12px 18px;font-weight:500;z-index:5}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){.busy::after{content:'';width:18px;height:18px;border:2.5px solid;border-right-color:transparent;border-radius:50%;animation:s .9s linear infinite}@keyframes s{to{rotate:1turn}}}
+</style>
+</head>
+<body>
+<svg id="rays" viewBox="0 0 412 892" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M206 -30L1706.0 -30.0L1683.2 230.5ZM206 -30L1615.5 483.0L1505.0 720.0ZM206 -30L1355.1 934.2L1170.2 1119.1ZM206 -30L956.0 1269.0L719.0 1379.5ZM206 -30L466.5 1447.2L206.0 1470.0ZM206 -30L-54.5 1447.2L-307.0 1379.5ZM206 -30L-544.0 1269.0L-758.2 1119.1ZM206 -30L-943.1 934.2L-1093.0 720.0ZM206 -30L-1203.5 483.0L-1271.2 230.5Z" fill="var(--ray)"/></svg>
+<div id="app"></div>
+<div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+const NEEDS = 1;                       // the Code.gs version this page expects
+const raw = (s) => ({ raw: String(s) }), esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const val = (x) => (x == null || x === false || x === '' ? '' : Array.isArray(x) ? x.map(val).join('') : typeof x === 'object' && 'raw' in x ? x.raw : esc(x));
+const h = (s, ...v) => raw(s.reduce((o, p, i) => o + p + (i < v.length ? val(v[i]) : ''), ''));
+const $ = (q) => document.querySelector(q);
+const store = { get(k, d) { try { const v = localStorage.getItem('tn.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('tn.' + k, JSON.stringify(v)); } catch (e) { /* storage is full or off */ } } };
+
+// ---- drawings
+const FOOT = '<ellipse cx="58" cy="318" rx="30" ry="5" fill="var(--gl)"/>', GL = 'fill="var(--glass)" stroke="var(--gl)" stroke-width="2.5"', SHINE = 'stroke="#FFFFFF" stroke-linecap="round" fill="none"';
+const wineArt = (c, top) => FOOT + `<path d="M58 218V316" stroke="var(--gl)" stroke-width="4"/><path d="M26 112H90Q102 200 58 220Q14 200 26 112Z" ${GL}/><path d="M21.5 154H94.5Q94 206 58 217Q22 206 21.5 154Z" fill="${c}"/><ellipse cx="58" cy="154" rx="36" ry="6" fill="${top}"/><path d="M33 124Q30 158 37 182" ${SHINE} stroke-width="3.5" opacity=".75"/>`;
+const beerArt = (c) => `<path d="M28 160H88L80 312Q79 320 71 320H45Q37 320 36 312Z" ${GL}/><path d="M31 172H85L77 309Q76.5 315 70 315H46Q39.5 315 39 309Z" fill="${c}"/><path d="M72 172H85L77 309Q76.5 315 70 315H63Z" opacity=".12"/><path d="M27 174Q18 152 34 147Q38 131 54 137Q64 125 77 136Q95 134 92 153Q96 168 88 174Z" fill="#FFF9EA" stroke="var(--gl)" stroke-width="2.5" stroke-linejoin="round"/><path d="M41 190L47 288" ${SHINE} stroke-width="4.5" opacity=".65"/><g fill="#FFF9EA" opacity=".85"><circle cx="60" cy="208" r="2.5"/><circle cx="66" cy="240" r="2.5"/><circle cx="57" cy="266" r="2.5"/><circle cx="64" cy="290" r="2.5"/></g>`;
+const coupeArt = (c, top) => FOOT + `<path d="M58 206V316" stroke="var(--gl)" stroke-width="4"/><path d="M14 158H102Q98 204 58 208Q18 204 14 158Z" ${GL}/><path d="M16.5 168H99.5Q94 202 58 206Q22 202 16.5 168Z" fill="${c}"/><ellipse cx="58" cy="168" rx="41" ry="5" fill="${top}"/><circle cx="78" cy="160" r="8" fill="#B3243F"/><path d="M78 152Q80 138 92 134" stroke="var(--gl)" stroke-width="2" fill="none"/><path d="M26 176Q31 191 43 198" ${SHINE} stroke-width="3.5" opacity=".75"/>`;
+const tallArt = (c, fruit, pith, rim) => `<path d="M30 160H86L81 314Q81 320 75 320H41Q35 320 35 314Z" ${GL}/><path d="M33.5 186H82.5L78.5 312Q78 315.5 74 315.5H42Q38 315.5 37.5 312Z" fill="${c}"/><g fill="#FFFFFF" opacity=".5"><rect x="42" y="196" width="22" height="22" rx="4" transform="rotate(12 53 207)"/><rect x="54" y="230" width="20" height="20" rx="4" transform="rotate(-14 64 240)"/></g>${rim ? '<path d="M30 160H86" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 7"/>' : ''}<circle cx="88" cy="160" r="21" fill="${fruit[0]}"/><circle cx="88" cy="160" r="17" fill="${pith}"/><circle cx="88" cy="160" r="14" fill="${fruit[1]}"/><path d="M88 146V174M74 160H102M78 150L98 170M98 150L78 170" stroke="${pith}" stroke-width="2"/>`;
+const fluteArt = FOOT + `<path d="M58 246V316" stroke="var(--gl)" stroke-width="4"/><path d="M38 118H78Q84 226 58 248Q32 226 38 118Z" ${GL}/><path d="M36.5 146H79.5Q80 224 58 244Q36 224 36.5 146Z" fill="#F0D27A"/><ellipse cx="58" cy="146" rx="21" ry="4" fill="#FBEBB4"/><g fill="#FFF9EA"><circle cx="56" cy="222" r="2.5"/><circle cx="62" cy="204" r="2.5"/><circle cx="55" cy="186" r="2.5"/><circle cx="61" cy="168" r="2.5"/></g><path d="M45 128Q43 166 47 196" ${SHINE} stroke-width="3" opacity=".75"/>`;
+const rocksArt = `<path d="M20 216H96L90 312Q89 320 81 320H35Q27 320 26 312Z" ${GL}/><path d="M23.5 254H92.500L89 311Q88.500 316 82 316H34Q27.500 316 27 311Z" fill="#C97A2B"/><rect x="40" y="238" width="34" height="34" rx="5" fill="#FFFFFF" opacity=".55" transform="rotate(-10 57 255)"/><path d="M72 214Q96 190 100 212Q96 228 78 226Z" fill="#EE8A3C"/><path d="M32 228L37 300" ${SHINE} stroke-width="4" opacity=".6"/>`;
+const mugArt = '<path d="M84 226Q112 226 107 260Q103 288 80 288" stroke="#94491F" stroke-width="9" fill="none"/><path d="M68 212L84 146" stroke="#7A3A17" stroke-width="10" stroke-linecap="round"/><path d="M66 208L81 150" stroke="#B8672F" stroke-width="3" stroke-linecap="round"/><path d="M14 204A26 26 0 0 1 62 186L56 210Z" fill="#C62B3E"/><path d="M19 205A21 21 0 0 1 58 190L54 210Z" fill="#FFF3D6"/><path d="M20 208H88L83 312Q82 320 74 320H34Q26 320 25 312Z" fill="#C8733F"/><path d="M70 208H88L83 312Q82 320 74 320H62Z" fill="#9C5127"/><path d="M30 218H40L42 310H35Z" fill="#F0B384"/><path d="M20 208H88" stroke="#F0B384" stroke-width="7" stroke-linecap="round"/>';
+const clocheArt = FOOT + '<path d="M58 262V316" stroke="var(--gl)" stroke-width="6"/><path d="M14 252A44 48 0 0 1 102 252Z" fill="var(--brass)"/><path d="M66 205A44 48 0 0 1 102 252H78Q80 224 66 205Z" fill="var(--brass2)"/><path d="M26 242Q28 220 44 213" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="58" cy="198" r="7" fill="var(--brass)"/><rect x="6" y="252" width="104" height="10" rx="5" fill="var(--brass2)"/>';
+const emptyArt = FOOT + `<path d="M58 206V316" stroke="var(--gl)" stroke-width="4"/><path d="M14 158H102Q98 204 58 208Q18 204 14 158Z" ${GL}/><path d="M58 88l5 17 17 5-17 5-5 17-5-17-17-5 17-5z" fill="var(--brass)"/>`;
+// drawing, taste-dot colour
+const GLASS = {
+  red: [wineArt('#8E1838', '#B8385A'), '#8E1838'], lightred: [wineArt('#C23A52', '#E4697E'), '#C23A52'], white: [wineArt('#EBCB5C', '#F6E08F'), '#EBCB5C'], rose: [wineArt('#EE9A90', '#F8C4BC'), '#EE9A90'], sparkling: [fluteArt, '#F0D27A'],
+  lager: [beerArt('#E3A32B'), '#E3A32B'], wheat: [beerArt('#F0CF6B'), '#F0CF6B'], amber: [beerArt('#C4691F'), '#C4691F'], dark: [beerArt('#4A2416'), '#6B3420'],
+  coupe: [coupeArt('#EE8A3C', '#F7B26B'), '#EE8A3C'], highball: [tallArt('#F28C74', ['#F2A13A', '#EE5A4E'], '#FFE9D2', true), '#F28C74'], rocks: [rocksArt, '#C97A2B'], mug: [mugArt, '#C8733F'], soft: [tallArt('#C9DE7F', ['#5E9E3E', '#A9CF5E'], '#F3FADF', false), '#9CC24A']
+};
+const byKind = { wine: 'lightred', beer: 'lager', cocktail: 'coupe', spirit: 'rocks', soft: 'soft' };
+const glassOf = (g, kind) => (GLASS[g] ? g : byKind[kind] || 'coupe');
+const backbar = `<path d="M9 178H107" stroke="var(--gl)" stroke-width="3"/><g transform="translate(26 1.5) scale(.55)">${GLASS.coupe[0]}</g><g transform="translate(3 120) scale(.62)">${wineArt('#B3243F', '#DC5068')}</g><g transform="translate(44 120) scale(.62)">${GLASS.lager[0]}</g>`;
+const arch = (art, top = 62) => raw(`<svg viewBox="0 ${top} 116 ${330 - top}" aria-hidden="true"><path d="M2 330V${top + 60}A56 56 0 0 1 114 ${top + 60}V330Z" fill="var(--arch)" stroke="var(--gl)" stroke-width="2"/><path d="M58 ${top + 14}L104 330H12Z" fill="var(--cone)"/>${art}<path d="M2 330H114" stroke="var(--gl)" stroke-width="3"/></svg>`);
+const smallArch = (g) => arch(g === 'coupe' || g === 'mug' || g === 'rocks' || g === 'highball' || g === 'soft' || GLASS[g] === undefined || /lager|wheat|amber|dark/.test(g) ? GLASS[g][0] : `<g transform="translate(9.3 51) scale(.84)">${GLASS[g][0]}</g>`, 108);
+const ICON = { Any: 'M12 4l2.500 8.500 8.500 2.500-8.500 2.500L12 26l-2.500-8.500L1 15l8.500-2.500z', Wine: 'M4.500 3h15q1 12.500-7.500 14.500q-8.500-2-7.500-14.500zM12 17.500V27M7 27.500h10', Beer: 'M6 8h12l-1.500 19.500h-9zM5.500 8q-1.500-4 2.500-4.500q2-2.500 4.500-1q3.500-1.500 5 1.500q2.500 1 1 4', Cocktail: 'M3 7h18q-1 9-9 9.500q-8-0.500-9-9.500zM12 16.500V27M7 27.500h10', '0%': 'M6.500 9h11l-1.200 18.500h-8.600zM13 9l2.500-7h3.500M7 15h10' };
+const RATE = {
+  Dish: ['M12 4.5a10.5 10.5 0 1 0 .01 0z', 'M12 8a7 7 0 1 0 .01 0z', 'M5 15a7 7 0 0 0 14 0z', '#D9683C'],
+  Beer: ['M5.5 4h13l-1.7 23h-9.6z', 'M6 7h12l-1.4 19.5h-9.2z', 'M6.7 16h10.6l-.7 10.5h-9.2z', '#E3A32B'],
+  Wine: ['M4.5 3h15q1 12.5-7.5 14.5q-8.5-2-7.5-14.5zM12 17.5V27M7 27.5h10', 'M5 5h14q0 11-7 12q-7-1-7-12z', 'M5.6 10h12.8q-1.200 6-6.400 7q-5.200-1-6.400-7z', '#C23A52'],
+  Cocktail: ['M3 7h18q-1 9-9 9.500q-8-.5-9-9.500zM12 16.500V27M7 27.500h10', 'M4 8.500h16q-1 7-8 7.500q-7-.5-8-7.500z', 'M5.600 12h12.800q-1.800 3.600-6.400 4q-4.600-.4-6.400-4z', '#EE8A3C'],
+  Soft: ['M6 4h12l-1.200 23h-9.600z', 'M6.500 7h11l-1 19.500h-9z', 'M7 16h10l-.5 10.500h-9z', '#9CC24A']
+};
+// ---- text and money
+const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const grams = (s) => { const t = s.replace(/ /g, ''), m = new Map(); for (let i = 0; i < t.length - 1; i++) { const g = t.slice(i, i + 2); m.set(g, (m.get(g) || 0) + 1); } return m; };
+const dice = (a, b) => { const x = grams(a), y = grams(b); let n = 0, s = 0; x.forEach((v, k) => { n += Math.min(v, y.get(k) || 0); s += v; }); y.forEach((v) => { s += v; }); return s ? 2 * n / s : 0; };
+const covers = (a, b) => { const t = a.split(' ').filter((w) => w.length > 1), s = new Set(b.split(' ')); return t.length ? t.filter((w) => s.has(w)).length / t.length : 0; };
+const full = (r) => norm((r.producer || '') + ' ' + (r.name || '')).replace(/\b(19|20)\d\d\b/g, '').replace(/ +/g, ' ').trim();
+const like = (k, r) => { const a = full(k), b = full(r); return Math.max(dice(a, b), 0.95 * covers(a, b)); };
+const year = (v) => { const m = String(v || '').match(/(19|20)\d\d/); return m ? m[0] : /nv|non/i.test(v || '') ? 'NV' : ''; };
+const blank = (s) => /^(|-|n\/?a|none|null|unknown|unlabell?ed|unspecified|not (stated|printed|specified))$/i.test(String(s == null ? '' : s).trim());
+const money = (v) => { const t = String(v == null ? '' : v).replace(/[^\d.,]/g, '').replace(/^[.,]+|[.,]+$/g, ''); return +(/^\d{1,3}([.,]\d{3})+$/.test(t) ? t.replace(/[.,]/g, '') : t.replace(/,/g, '')) || 0; };
+const peso = (n) => '₱' + Math.round(n).toLocaleString('en-US');
+const NUM = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+const count = (n, one, many) => n + ' ' + (n === 1 ? one : many || one + 's');
+const words = (n, one, many) => (NUM[n] || n) + ' ' + (n === 1 ? one : many || one + 's');
+const listing = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
+
+// "4,000", "4000, 6000, 8000" or "4k 6k 8k"
+const parseCaps = (t) => (String(t || '').match(/\d{1,3}(?:,\d{3})+(?!\d)|\d+(?:\.\d+)?\s*k?/gi) || []).map((x) => (/k/i.test(x) ? parseFloat(x) * 1000 : +x.replace(/,/g, ''))).filter((n) => n > 0).sort((a, b) => a - b).slice(0, 6);
+
+const tidy = (s) => { s = String(s || '').replace(/\*+$/, '').replace(/\s+/g, ' ').trim(); return s.length > 3 && s === s.toUpperCase() && /[A-Z]{3}/.test(s) ? s.toLowerCase().replace(/(?<=^|[\s\-(.&/]|\b[ld]['’])\p{L}/gu, (m) => m.toUpperCase()).replace(/ (De|Del|Della|Di|Du|Des|La|Le|Les|Van|Von|Y|And|With)(?= )/g, (m) => m.toLowerCase()).replace(/\b(Ipa|Nv|Vsop|Xo)\b/g, (m) => m.toUpperCase()) : s; };
+const titleOf = (r) => { const p = tidy(r.producer), n = tidy(r.name); if (!p) return n; if (!n) return p; return covers(norm(p), norm(n)) === 1 ? n : p + ' ' + n; };
+
+// ---- menu rows
+const KINDS = ['wine', 'beer', 'cocktail', 'spirit', 'soft', 'food'];
+function cleanRows(rows, pages, tag) {
+  const got = (Array.isArray(rows) ? rows : []).filter((r) => r && (r.name || r.producer)), nums = got.map((r) => +r.photo);
+  const relative = pages[0] !== 1 && nums.every((n) => n >= 1 && n <= pages.length) && !nums.some((n) => pages.includes(n));
+  const label = (kind, P) => { if (kind === 'wine' && P.length === 1 && !P[0].for) P[0].for = P[0].amount < 800 ? 'glass' : 'bottle'; return P; };   // one unlabelled wine price is a bottle, unless it is far too cheap
+  return got.map((r, i) => {
+    let photo = +r.photo || pages[0]; if (relative) photo = pages[photo - 1]; if (!pages.includes(photo)) photo = pages[0];
+    const kind = KINDS.includes(String(r.kind).toLowerCase()) ? String(r.kind).toLowerCase() : 'wine';
+    return { id: tag + '_' + i, photo, kind, producer: String(r.producer || ''), name: String(r.name || ''), vintage: year(r.vintage), note: String(r.note || '').slice(0, 90), mark: r.mark === true, look1: r.red === true || r.red === 'true', look2: false,
+      prices: label(kind, (Array.isArray(r.prices) ? r.prices : []).map((p) => ({ for: blank(p.for) ? '' : String(p.for).toLowerCase().trim(), amount: money(p.amount), photo })).filter((p) => p.amount > 0)) };
+  });
+}
+
+// match what the zoomed second look named to the rows from the first
+function applyLook(rows, named) {
+  named.forEach((c) => {
+    let best = null, top = 0; const amt = money(c.price);
+    rows.forEach((r) => { if (r.photo !== c.photo) return; const l = like(r, c), cash = amt && r.prices.some((p) => p.amount === amt); if (l < 0.5 || (l < 0.72 && !cash)) return; const s = l + (cash ? 0.4 : 0) + (year(r.vintage) === year(c.vintage) ? 0.1 : 0); if (s > top) { top = s; best = r; } });
+    if (best) best.look2 = true;
+  });
+}
+
+// the same drink on two pages, but never two rows of one page
+const tokens = (r) => full(r).split(' ').filter((w) => w.length > 1);
+function sameDrink(a, b) {
+  if (a.kind !== b.kind || year(a.vintage) !== year(b.vintage)) return false;
+  const x = tokens(a), y = tokens(b), rx = x.slice(), ry = [];
+  y.forEach((w) => { const i = rx.indexOf(w); if (i >= 0) rx.splice(i, 1); else ry.push(w); });
+  if (rx.length + ry.length >= Math.min(x.length, y.length)) return false;
+  if (rx.length && ry.length && !rx.every((w) => ry.some((v) => dice(w, v) > 0.55))) return false;
+  if (dice(full(a), full(b)) < 0.7) return false;
+  return !a.prices.some((p) => b.prices.some((q) => p.for === q.for && Math.max(p.amount, q.amount) > 1.6 * Math.min(p.amount, q.amount)));
+}
+function mergeRows(rows, over = {}) {
+  const out = [];
+  rows.forEach((r) => {
+    const crossed = r.look1 || r.look2, twin = r.kind === 'food' ? null : out.find((o) => !o.photos.includes(r.photo) && sameDrink(o, r));
+    if (!twin) { out.push({ ...r, title: titleOf(r), photos: [r.photo], prices: r.prices.map((p) => ({ ...p })), crossed, clash: null }); return; }
+    twin.photos.push(r.photo); twin.crossed = twin.crossed || crossed; twin.mark = twin.mark || r.mark; if (!twin.note) twin.note = r.note; if (titleOf(r).length > twin.title.length) twin.title = titleOf(r);
+    r.prices.forEach((p) => { const kindOf = (z) => (/bottle|btl/.test(z.for) ? 'b' : /glass/.test(z.for) ? 'g' : z.for), q = twin.prices.find((z) => kindOf(z) === kindOf(p)); if (!q) twin.prices.push({ ...p }); else if (q.amount !== p.amount) twin.clash = [q.amount, p.amount]; });
+  });
+  out.forEach((o) => { if (o.id in over) o.crossed = over[o.id]; });
+  doubt(out); return out;
+}
+
+// things that look wrong without knowing the answer
+function doubt(rows) {
+  const mid = new Map();
+  rows.forEach((r) => { if (r.kind === 'food') return; const m = mid.get(r.photo) || []; if (r.prices.length === 1) m.push(r.prices[0].amount); mid.set(r.photo, m); });
+  mid.forEach((m) => m.sort((a, b) => a - b));
+  rows.forEach((r) => {
+    r.ask = ''; if (r.kind === 'food') return;
+    const f = (w) => (r.prices.find((p) => p.for.includes(w)) || {}).amount, gl = f('glass'), bo = f('bottle'), m = mid.get(r.photo) || [];
+    if (!r.prices.length) r.ask = 'no price';
+    else if (r.clash) r.ask = 'price differs between pages';
+    else if (gl && bo && bo < 2 * gl) r.ask = 'bottle price looks too low';
+    else if (rows.some((q) => q !== r && q.kind === r.kind && q.vintage !== r.vintage && !q.photos.includes(r.photo) && q.prices.some((p) => r.prices.some((z) => z.amount === p.amount)) && sameDrink({ ...q, vintage: '' }, { ...r, vintage: '' }))) r.ask = 'year differs between pages';
+    else if (r.prices.length === 1 && m.length > 5 && r.prices[0].amount < m[m.length >> 1] / 12) r.ask = 'price looks too low';
+  });
+}
+
+// what you would pay for one glass or one bottle of this row
+function offer(r, how) {
+  const P = r.prices, size = (p) => { const f = p.for, ml = (f.match(/(\d+)\s*ml/) || [])[1]; if (/glass|gls|\bcup\b|\bshot\b|half pint|\bpint\b|single/.test(f)) return 'glass'; if (/carafe|pitcher|jug|tower|litre|liter|\d\s*l\b/.test(f)) return 'share'; if (/bottle|btl|75\s*cl/.test(f)) return 'bottle'; if (ml) return +ml >= 600 ? 'bottle' : 'glass'; return f ? 'other' : ''; };
+  const by = (k) => P.find((p) => size(p) === k), un = P.filter((p) => !size(p)).sort((a, b) => a.amount - b.amount), wine = r.kind === 'wine';
+  const mk = (p, kind, unsure) => (p ? { amount: p.amount, photo: p.photo, for: p.for, how: kind, unsure: !!unsure } : null);
+  let glass = mk(by('glass'), 'glass'), bottle = mk(by('bottle'), 'bottle');
+  if (!glass && !bottle && un.length > 1) { glass = mk(un[0], 'glass', true); bottle = mk(un[un.length - 1], 'bottle', true); }
+  else if (un.length === 1 && P.length === 1) { if (wine) bottle = mk(un[0], 'bottle'); else glass = mk(un[0], 'each'); }
+  if (!glass && !bottle && P.length) { const p = P.slice().sort((a, b) => a.amount - b.amount)[0]; glass = mk(p, 'each'); }
+  if (how === 'glass') return glass || (wine ? null : bottle);
+  if (how === 'bottle') return bottle || (wine ? null : glass);
+  return glass || bottle;
+}
+const offerText = (o) => (o.how === 'bottle' ? (o.unsure ? 'Larger size' : /ml|cl/.test(o.for) ? 'Bottle, ' + o.for.replace(/(\d)\s*ml/, '$1 ml').replace(/\s*bottle\s*/, '') : 'Bottle') : o.how === 'glass' ? (o.unsure ? 'Smaller size' : /ml/.test(o.for) && !/glass/.test(o.for) ? o.for.replace(/(\d)\s*ml/, '$1 ml') : 'By the glass') : 'One');
+
+const wanted = (kind) => (r) => r.kind !== 'food' && !r.crossed && (kind === 'Any' || (kind === '0%' ? r.kind === 'soft' : kind === 'Cocktail' ? r.kind === 'cocktail' || r.kind === 'spirit' : r.kind === kind.toLowerCase()));
+
+// one slot per drink; different limits make different price bands
+function makeSlots(n, caps, list) {
+  const many = caps.length > 1, slots = (many ? caps : Array.from({ length: n }, () => caps[0] || 0)).map((c, i) => ({ slot: i + 1, min: many && i ? caps[i - 1] + 1 : 0, max: c || 0 }));
+  slots.forEach((s) => { s.fits = (x) => x.eff >= s.min && (!s.max || x.eff <= s.max); if (s.min && !list.some(s.fits)) s.min = 0; });
+  return slots;
+}
+
+// shopping amounts for a drink at home
+function amounts(o, drinks) {
+  const serve = +o.serve_ml || 0, bottle = +o.bottle_ml || 0, ml = serve * drinks, n = bottle ? Math.ceil(ml / bottle - 1e-9) : 0;
+  if (!n) return '';
+  const base = String(o.base || o.name || '').trim(), b = base ? base[0].toLowerCase() + base.slice(1) : '';
+  if (o.kind === 'beer') return count(n, bottle < 600 ? 'bottle' : 'large bottle') + ', ' + bottle + ' ml each';
+  if (o.kind === 'wine') return count(n, 'bottle') + ' of wine';
+  return count(n, 'bottle') + (b ? ' of ' + (/^(tequila|vodka|gin|rum|whisk|bourbon|rye|brandy|vermouth|cider)/.test(b) ? b : base) : '') + ' (uses ' + Math.round(ml) + ' ml)';
+}
+function shopping(o, drinks) {
+  return (o.items || []).filter((x) => x && x.item).map((x) => {
+    const total = (+x.amount || 0) * drinks, u = String(x.unit || '').toLowerCase(), base = norm(x.item) === norm(o.base) || covers(norm(o.base || '~'), norm(x.item)) === 1, n = base && +o.bottle_ml ? Math.ceil(total / o.bottle_ml - 1e-9) : 0;
+    const amt = !total ? '' : u === 'ml' ? (total >= 1000 ? +(total / 1000).toFixed(1) + ' L' : Math.ceil(total / 5) * 5 + ' ml') : u === 'g' ? Math.ceil(total / 5) * 5 + ' g' : u === 'dash' || u === 'pinch' ? count(Math.ceil(total), u, u === 'dash' ? 'dashes' : 'pinches') : String(Math.ceil(total - 1e-9));
+    return { item: x.item, amt: n && u === 'ml' ? count(n, 'bottle') + ' (uses ' + amt + ')' : amt };
+  });
+}
+
+// ---- taste, from your ratings
+function tasteOf(nights) {
+  const m = new Map();
+  nights.forEach((n) => n.items.forEach((i) => { if (i.type === 'Dish' || !i.again || !i.style) return; const k = norm(i.style), t = m.get(k) || { name: i.style, type: i.type, total: 0, again: 0, no: 0 }; t.total++; if (i.again === 'Again') t.again++; if (i.again === 'No') t.no++; m.set(k, t); }));
+  const all = [...m.values()].sort((a, b) => b.total - a.total || b.again / b.total - a.again / a.total);
+  return { all, likes: all.filter((t) => t.again / t.total >= 0.6).map((t) => t.name).slice(0, 6), avoid: all.filter((t) => t.no / t.total >= 0.5).map((t) => t.name).slice(0, 6) };
+}
+// Finds lines drawn through text, on the phone, with no AI. px = RGBA pixels.
+function findLines(px, w, h) {
+  const N = w * h, g = new Float32Array(N), L = 60, D = 5, FR = 0.86, out = [];
+  for (let i = 0, j = 0; i < N; i++, j += 4) g[i] = 0.299 * px[j] + 0.587 * px[j + 1] + 0.114 * px[j + 2];
+  // flatten the lighting: divide by the average of a 41 px square
+  const W = w + 1, S = new Float64Array(W * (h + 1));
+  for (let y = 0; y < h; y++) { let a = 0; for (let x = 0; x < w; x++) { a += g[y * w + x]; S[(y + 1) * W + x + 1] = S[y * W + x + 1] + a; } }
+  const n = new Float32Array(N);
+  for (let y = 0; y < h; y++) { const y0 = Math.max(0, y - 20), y1 = Math.min(h, y + 21); for (let x = 0; x < w; x++) { const x0 = Math.max(0, x - 20), x1 = Math.min(w, x + 21); n[y * w + x] = g[y * w + x] / Math.max(8, (S[y1 * W + x1] - S[y0 * W + x1] - S[y1 * W + x0] + S[y0 * W + x0]) / ((y1 - y0) * (x1 - x0))); } }
+  // two passes: a normal one, then a more sensitive one that needs letters clearly showing on both sides
+  for (const T of [0.045, 0.035]) {
+  // thin, dark and lighter both above and below
+  const r = new Uint8Array(N);
+  for (let y = D; y < h - D - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x, s = (k) => n[k - 1] + n[k] + n[k + 1]; if ((Math.min(s(i - D * w), s(i + D * w)) - s(i)) / 3 > T) { r[i] = 1; r[i + w] = 1; } }
+  // keep places where that runs on for 60 px at any small tilt
+  const m = new Uint8Array(N), need = Math.ceil(FR * L), off = new Int32Array(w);
+  for (let k = -8; k <= 8; k++) {
+    const s = k * 0.0125; for (let x = 0; x < w; x++) off[x] = Math.round(s * x);
+    const lo = -Math.max(0, off[w - 1]), hi = h - Math.min(0, off[w - 1]);
+    for (let y = lo; y < hi; y++) {
+      let c = 0;
+      for (let x = 0; x < w; x++) {
+        const v = y + off[x]; if (v >= 0 && v < h) c += r[v * w + x];
+        if (x >= L) { const u = y + off[x - L]; if (u >= 0 && u < h) c -= r[u * w + x - L]; }
+        if (c >= need && x >= L - 1) { const q = x - (L >> 1), t = y + off[q]; if (t > 0 && t < h - 1) m[t * w + q] = 1; }
+      }
+    }
+  }
+  // join neighbours, then group
+  const d = new Uint8Array(N);
+  for (let y = 1; y < h - 1; y++) for (let x = 0; x < w; x++) if (m[y * w + x]) for (let b = -1; b < 2; b++) d.fill(1, (y + b) * w + Math.max(0, x - 15), (y + b) * w + Math.min(w, x + 15));
+  const st = [];
+  for (let i0 = 0; i0 < N; i0++) {
+    if (d[i0] !== 1) continue;
+    let c = 0, sx = 0, sy = 0, sxx = 0, sxy = 0, x0 = w, x1 = 0, y0 = h, y1 = 0; st.push(i0); d[i0] = 2;
+    while (st.length) { const i = st.pop(), x = i % w, y = (i - x) / w; c++; sx += x; sy += y; sxx += x * x; sxy += x * y; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      for (const j of [i - 1, i + 1, i - w, i + w]) if (j >= 0 && j < N && d[j] === 1 && Math.abs(j % w - x) < 2) { d[j] = 2; st.push(j); } }
+    const len = x1 - x0 + 1; if (len < 70 || y1 - y0 > 0.16 * len + 14) continue;
+    const b = (c * sxy - sx * sy) / (c * sxx - sx * sx || 1), a = (sy - b * sx) / c, Y = (x) => Math.round(a + b * x);
+    // a real strike has letters showing on both sides of it, and the same light on both sides
+    const at = (x, y) => n[Math.min(h - 1, Math.max(0, y)) * w + x];
+    let up = 0, dn = 0, both = 0; const la = [], lb = [];
+    for (let x = x0; x <= x1; x++) { let u = 0, v = 0; for (let o = 4; o <= 10; o++) { if (at(x, Y(x) - o) < 0.86) u = 1; if (at(x, Y(x) + o) < 0.86) v = 1; } up += u; dn += v; both += u & v; const p = (o) => g[Math.min(h - 1, Math.max(0, Y(x) + o)) * w + x]; la.push(p(-16), p(-13), p(-10)); lb.push(p(16), p(13), p(10)); }
+    const med = (q) => q.sort((e, f) => e - f)[q.length >> 1], A = med(la), B = med(lb), step = Math.max(A, B) / Math.max(1, Math.min(A, B));
+    up /= len; dn /= len; both /= len;
+    const strike = step < 1.22 && both >= (len > 0.55 * w ? 0.08 : 0.045) && !(dn > 0.7 && up < 0.2) && !(up > 0.5 && dn < 0.12) && both < 0.6;
+    if (!strike || (T < 0.04 && (both < 0.2 || up < 0.25 || dn < 0.25 || out.some((q) => Math.abs((q.y0 + q.y1) / 2 - Y((x0 + x1) / 2)) < 12 && q.x0 < x1 && q.x1 > x0)))) continue;
+    out.push({ x0, y0: Y(x0), x1, y1: Y(x1), up, dn, both, step, len });
+  }
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- state
+const freshMenu = () => ({ pages: 0, groups: [], named: [], strips: 0, look: '', over: {}, photos: new Map() });
+const freshTrip = () => ({ place: '', dishes: [], order: 'glass', caps: '', n: 0, plan: null, courses: { starters: 2, mains: 1, desserts: 0 }, at: Date.now() });
+const S = {
+  conn: store.get('conn', { url: '', passcode: '' }), kind: 'Any', theme: store.get('theme', 'Auto'), rules: store.get('rules', [{ on: true, rule: 'Dry over sweet' }, { on: true, rule: 'Include the service charge' }, { on: true, rule: 'Low tannin with spicy food' }, { on: true, rule: 'Mix wine, beer and cocktails' }]),
+  nights: store.get('nights', []), queue: store.get('queue', []), old: false, menu: freshMenu(), trip: freshTrip(), busy: '', err: {}, list: { q: '', show: 'All' },
+  food: { text: '', found: [], mode: 0, res: null }, scene: { mood: '', where: 0, people: 2, each: 2, res: null, pick: 0 }, ask: { q: '', log: [], photo: null }, night: '', add: 'Wine'
+};
+{ // carry on where you left off, for up to 12 hours
+  const d = store.get('trip', null);
+  if (d && Date.now() - d.at < 432e5) { S.trip = { ...freshTrip(), ...d.trip }; Object.assign(S.menu, { pages: d.menu.pages, groups: d.menu.groups.filter((g) => g.state === 'done'), named: d.menu.named, over: d.menu.over }); S.food.res = d.food; S.scene = { ...S.scene, ...d.scene }; if (S.trip.plan && S.trip.plan.checked === 'busy') S.trip.plan.checked = 'no'; }
+}
+const keep = () => { const m = S.menu; store.set('trip', { at: Date.now(), trip: S.trip, menu: { pages: m.pages, groups: m.groups, named: m.named, over: m.over }, food: S.food.res, scene: { ...S.scene } }); };
+
+let ROWS = null;
+const rows = () => { if (!ROWS) { const all = S.menu.groups.flatMap((g) => g.rows || []).map((r) => ({ ...r, prices: r.prices.map((p) => ({ ...p })) })); applyLook(all, S.menu.named); ROWS = mergeRows(all, S.menu.over); } return ROWS; };
+const drinks = () => rows().filter((r) => r.kind !== 'food'), foods = () => rows().filter((r) => r.kind === 'food' && !r.crossed);
+const ruleOn = (t) => S.rules.some((r) => r.on && r.rule === t);
+const service = () => { const g = S.menu.groups.find((x) => x.service > 0); return g ? g.service : 0; };
+const withService = () => (ruleOn('Include the service charge') && service() ? 1 + service() / 100 : 1);
+const reading = () => S.menu.groups.some((g) => g.state !== 'done' && g.state !== 'failed') || S.menu.look === 'busy';
+
+// ---------------------------------------------------------------- talking to the script
+const SAY = {
+  busy: 'Google’s Gemini is overloaded. Try again in a minute.', limit: 'That was too many requests at once. Wait a minute, then try again.', day: 'Today’s free Gemini requests are used up. They reset at about 4pm in Manila.',
+  net: 'I couldn’t reach your Apps Script. Check your signal, then try again.', long: 'There’s too much on those pages for one go. Add them two at a time.', unclear: 'Gemini gave an answer I couldn’t read. Try again.'
+};
+async function call(action, extra = {}, conn = S.conn) {
+  if (!conn.url) { const e = new Error('Connect your Sheet first.'); e.code = 'connect'; throw e; }
+  const stop = new AbortController(), t = setTimeout(() => stop.abort(), 240000);
+  let j;
+  try { const r = await fetch(conn.url, { method: 'POST', signal: stop.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, passcode: conn.passcode, ...extra }) }); j = await r.json(); } catch (x) { const e = new Error(SAY.net); e.code = 'net'; throw e; } finally { clearTimeout(t); }
+  S.old = (j.version || 0) < NEEDS;
+  if (!j.ok) { const e = new Error(SAY[j.code] || j.message || 'Something went wrong. Try again.'); e.code = j.code; throw e; }
+  return j;
+}
+const ai = async (job, data, images) => (await call('ai', { job, data, images })).result || {};
+const context = () => { const t = tasteOf(S.nights); return { rules: S.rules.filter((r) => r.on && r.rule !== 'Include the service charge').map((r) => r.rule), would_order_again: t.likes, did_not_like: t.avoid }; };
+
+// run something with a spinner on its button and any error above it
+async function work(name, job) {
+  if (S.busy) return; const from = location.hash;
+  S.busy = name; S.err[name] = ''; foot();
+  try { await job(() => location.hash === from); } catch (e) { if (e.code === 'connect') { toast('Connect your Sheet first.'); go('connect'); } else S.err[name] = e.message; }
+  S.busy = ''; foot(); keep();
+}
+
+async function sync() {
+  if (sync.on || !S.conn.url) return; sync.on = true;
+  try { while (S.queue.length) { const q = S.queue[0]; await call(q.action, q.action === 'save' ? { night: S.nights.find((n) => n.id === q.id) } : q.action === 'delete' ? { id: q.id } : { rules: S.rules }); S.queue.shift(); store.set('queue', S.queue); } } catch (e) { if (e.code === 'bad') { S.queue.shift(); store.set('queue', S.queue); } }
+  sync.on = false; const el = $('#sync'); if (el) el.textContent = syncText();
+}
+const syncText = () => (S.queue.length ? 'Saved on this phone. It goes to your Sheet when you’re online.' : 'Saved to your Sheet.');
+function later(action, id) { S.queue = S.queue.filter((q) => !(q.action === action && q.id === id)); if (action === 'delete') S.queue = S.queue.filter((q) => q.id !== id); S.queue.push({ action, id }); store.set('queue', S.queue); clearTimeout(later.t); later.t = setTimeout(sync, 1200); }
+async function hello() {
+  if (!S.conn.url) return;
+  try {
+    await sync(); if (S.queue.length) return;
+    const j = await call('hello'); if (S.queue.length) return;
+    S.nights = j.nights; if (j.rules.length) S.rules = j.rules; store.set('nights', S.nights); store.set('rules', S.rules);
+    if (['', '#home', '#log', '#taste'].includes(location.hash) && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName)) render();
+  } catch (e) { if (S.old || e.code === 'passcode') render(); }
+}
+
+// ---------------------------------------------------------------- photos
+const canvas = async (f, max) => { const im = await createImageBitmap(f, { imageOrientation: 'from-image' }), k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d', { willReadFrequently: true }).drawImage(im, 0, 0, c.width, c.height); im.close(); return c; };
+const jpeg = (c) => c.toDataURL('image/jpeg', 0.9).split(',')[1];
+let maker;
+function strikes(c) {       // off the main thread, so the page stays quick
+  const d = c.getContext('2d').getImageData(0, 0, c.width, c.height);
+  if (!maker) maker = URL.createObjectURL(new Blob([findLines.toString() + ';onmessage=(e)=>postMessage(findLines(new Uint8ClampedArray(e.data.b),e.data.w,e.data.h))'], { type: 'text/javascript' }));
+  return new Promise((ok) => { let w; try { w = new Worker(maker); } catch (e) { ok(findLines(d.data, c.width, c.height)); return; } w.onmessage = (e) => { ok(e.data); w.terminate(); }; w.onerror = () => { ok([]); w.terminate(); }; w.postMessage({ b: d.data.buffer, w: c.width, h: c.height }, [d.data.buffer]); });
+}
+async function paint(c) {   // thick red over each strike, and a strip cut around each group of them
+  const l = (await strikes(c)).sort((a, b) => a.y0 + a.y1 - b.y0 - b.y1), x = c.getContext('2d');
+  x.save(); x.globalAlpha = 0.6; x.strokeStyle = '#ff0a0a'; x.lineWidth = 11; x.lineCap = 'round';
+  l.forEach((q) => { const s = (q.y1 - q.y0) / (q.x1 - q.x0), e = 22; x.beginPath(); x.moveTo(q.x0 - e, q.y0 - s * e); x.lineTo(q.x1 + e, q.y1 + s * e); x.stroke(); }); x.restore();
+  const g = []; l.forEach((q) => { const a = Math.min(q.y0, q.y1), b = Math.max(q.y0, q.y1), p = g[g.length - 1]; if (p && a - p[1] < 90 && b - p[0] < 330) { p[0] = Math.min(p[0], a); p[1] = Math.max(p[1], b); } else g.push([a, b]); });
+  return { data: jpeg(c), strips: g.map(([a, b]) => { const y0 = Math.max(0, a - 60), y1 = Math.min(c.height, b + 60), k = document.createElement('canvas'); k.width = c.width; k.height = y1 - y0; k.getContext('2d').drawImage(c, 0, -y0); return jpeg(k); }) };
+}
+
+async function addPhotos(files) {
+  if (!S.conn.url) { toast('Connect your Sheet first.'); go('connect'); return; }
+  const M = S.menu, mine = [], strips = [];
+  for (let i = 0; i < files.length; i += 4) { const g = { id: 'g' + M.groups.length, pages: [], state: 'getting ready', rows: [], problems: [], service: 0, err: '' }; files.slice(i, i + 4).forEach(() => g.pages.push(++M.pages)); M.groups.push(g); mine.push(g); }
+  menuBox(); let next = 0; const reads = [];
+  const lane = async () => {
+    while (next < files.length) {
+      const i = next++, g = mine[i >> 2], page = g.pages[i % 4];
+      try { const p = await paint(await canvas(files[i], 2212)); M.photos.set(page, p.data); p.strips.forEach((d) => strips.push({ page, d })); } catch (e) { g.problems.push('Page ' + page + ' could not be opened.'); g.bad = (g.bad || 0) + 1; }
+      if (g.pages.filter((n) => M.photos.has(n)).length + (g.bad || 0) === g.pages.length) reads.push(readGroup(g, M));
+    }
+  };
+  await Promise.all([lane(), lane()]);
+  if (strips.length) reads.push(lookAt(strips, M));
+  await Promise.all(reads); if (M === S.menu) { keep(); menuBox(); }
+}
+async function readGroup(g, M) {
+  g.state = 'reading'; g.err = ''; if (M === S.menu) menuBox();
+  const pages = g.pages.filter((n) => M.photos.has(n));
+  try {
+    if (!pages.length) throw new Error('Those photos couldn’t be opened.');
+    const r = await ai('read', null, pages.map((n) => ({ label: 'Photo ' + n, data: M.photos.get(n) })));
+    g.rows = cleanRows(r.rows, pages, g.id); g.service = Math.min(30, money(r.service)); g.problems = g.problems.concat((r.problems || []).filter(Boolean).map(String)).slice(0, 4); g.state = 'done';
+  } catch (e) { g.state = 'failed'; g.err = e.message; }
+  ROWS = null; if (M === S.menu) { keep(); menuBox(); }
+}
+async function lookAt(strips, M) {
+  M.look = 'busy'; if (M === S.menu) menuBox();
+  try { const r = await ai('look', null, strips.slice(0, 60).map((s, i) => ({ label: 'Strip ' + (i + 1), data: s.d }))); M.named = M.named.concat((r.crossed || r.rows || []).map((c) => ({ ...c, photo: (strips[(+c.strip || 0) - 1] || {}).page })).filter((c) => c.photo)); M.look = 'done'; } catch (e) { M.look = 'failed'; }
+  ROWS = null;
+}
+
+// ---------------------------------------------------------------- plans
+const slotCount = () => { const c = parseCaps(S.trip.caps); return c.length > 1 ? c.length : S.trip.n || Math.min(3, Math.max(1, S.trip.dishes.length)); };
+function choices(how) { const k = withService(); return drinks().filter(wanted(S.kind)).map((r) => ({ r, o: offer(r, how) })).filter((x) => x.o).map((x) => ({ ...x, eff: x.o.amount * k })); }
+const forAI = (list) => list.map((x) => [x.r.id, (x.r.title + ' ' + x.r.vintage).trim(), x.r.kind, x.r.note, Math.round(x.eff), x.r.mark ? 'highlighted by the menu' : '']);
+function option(p, list, slot) {
+  if (!p) return null; const base = { why: String(p.why || '').slice(0, 140), style: String(p.style || '').slice(0, 40) };
+  if (!list.length) return p.name ? { ...base, name: String(p.name), kind: Object.keys(byKind).find((k) => byKind[k] === glassOf(p.glass)) || (/red|white|rose|spark/.test(p.glass) ? 'wine' : /lager|wheat|amber|dark/.test(p.glass) ? 'beer' : p.glass === 'soft' ? 'soft' : 'cocktail'), glass: glassOf(p.glass) } : null;
+  const x = list.find((q) => q.r.id === p.id); if (!x || !slot.fits(x)) return null;
+  return { ...base, id: x.r.id, name: x.r.title, vintage: x.r.vintage, kind: x.r.kind, glass: glassOf(p.glass, x.r.kind), price: x.o.amount, eff: x.eff, how: x.o.how, label: offerText(x.o), unsure: x.o.unsure, clash: x.r.clash, photo: x.o.photo, ask: x.r.ask };
+}
+function buildSlots(got, slots, list) {
+  const used = new Set(), out = slots.map((s, i) => {
+    const p = got.find((g) => +g.slot === s.slot) || got[i] || {}, seen = new Set();
+    const opts = [p, ...(Array.isArray(p.backups) ? p.backups : [])].map((o) => option(o, list, s)).filter((o) => o && !seen.has(o.id || o.name) && seen.add(o.id || o.name));
+    return { dishes: [], options: opts, at: 0, s };
+  });
+  out.forEach((q) => { let k = q.options.findIndex((o) => !used.has(o.id || o.name)); if (k < 0) { const x = list.filter((y) => q.s.fits(y) && !used.has(y.r.id)).sort((a, b) => b.eff - a.eff)[0]; if (x) { q.options.push(option({ id: x.r.id, why: 'The best one left inside your limit.' }, list, q.s)); k = q.options.length - 1; } } q.at = Math.max(0, k); if (q.options[q.at]) used.add(q.options[q.at].id || q.options[q.at].name); });
+  // every drink needs two backups that no other drink is using
+  const all = new Set(used);
+  out.forEach((q) => { const m = q.options[q.at]; if (!m) return; q.options = [m, ...q.options.filter((o) => o !== m && !all.has(o.id || o.name))]; q.at = 0; q.options.slice(1).forEach((o) => all.add(o.id || o.name));
+    list.filter((x) => q.s.fits(x) && !all.has(x.r.id)).sort((a, b) => (b.r.kind === m.kind) - (a.r.kind === m.kind) || Math.abs(a.eff - m.eff) - Math.abs(b.eff - m.eff)).slice(0, Math.max(0, 3 - q.options.length)).forEach((x) => { all.add(x.r.id); q.options.push(option({ id: x.r.id, why: 'Fits your limit, but I haven’t matched it to the food.' }, list, q.s)); }); });
+  out.forEach((q) => { delete q.s; });
+  return out.filter((q) => q.options.length);
+}
+const now = (q) => q.options[q.at];
+const noFit = (list, caps) => { const low = Math.min(...list.map((x) => x.eff)), what = S.kind === 'Any' ? 'drink' : S.kind === '0%' ? 'alcohol-free drink' : S.kind.toLowerCase(); return list.length ? new Error('Nothing here fits ' + peso(caps[caps.length - 1]) + '. The cheapest ' + what + ' is ' + peso(low) + (withService() > 1 ? ' with service.' : '.')) : new Error('I didn’t find a ' + what + ' to order ' + (S.trip.order === 'either' ? '' : 'by the ' + S.trip.order + ' ') + 'on this menu.'); };
+
+async function match(still) {
+  const T = S.trip, caps = parseCaps(T.caps), menu = drinks().length > 0, list = menu ? choices(T.order) : [];
+  if (!T.dishes.length) throw new Error('Add at least one dish first.');
+  const slots = makeSlots(slotCount(), caps, list);
+  if (menu && !slots.some((s) => list.some(s.fits))) throw noFit(list, caps.length ? caps : [0]);
+  const fit = list.filter((x) => slots.some((s) => s.fits(x)));
+  const r = await ai('pick', { dishes: T.dishes, order_by: T.order, kind_of_drink: S.kind === '0%' ? 'no alcohol' : S.kind, slots: slots.map((s) => ({ slot: s.slot, min: Math.round(s.min), max: s.max || 'no limit' })), drinks_columns: ['id', 'name', 'kind', 'note', 'price', 'mark'], drinks: forAI(fit), ...context() });
+  const got = Array.isArray(r.picks) ? r.picks : r.rows || [], qs = buildSlots(got, slots, list); if (!qs.length) throw new Error(SAY.unclear);
+  const left = []; T.dishes.forEach((d) => { const i = got.findIndex((g) => (g.dishes || []).some((x) => norm(x) === norm(d))), j = i >= 0 ? i : got.findIndex((g) => (g.dishes || []).some((x) => covers(norm(d), norm(x)) >= 0.6)); const q = j >= 0 && qs[Math.min(j, qs.length - 1)]; if (q) q.dishes.push(d); else left.push(d); });
+  T.plan = { type: 'drinks', title: words(qs.length, 'drink') + ' for ' + (T.place || 'your table'), slots: qs, left, tip: String(r.tip || ''), checked: '', svc: service(), menu };
+  keep(); if (still()) go('plan'); if (menu) check(T.plan);
+}
+
+async function plan(still) {
+  const T = S.trip, c = T.courses, all = foods(), caps = parseCaps(T.caps), menu = drinks().length > 0, list = menu ? choices(T.order) : [], want = Object.entries(c).filter(([, n]) => n > 0);
+  if (!all.length) throw new Error(S.menu.pages ? 'I didn’t find any dishes in those photos. Add the food menu.' : 'Photograph the food menu first.');
+  if (!want.length) throw new Error('Choose at least one course.');
+  const top = caps[caps.length - 1] || 0, slots = want.map((w, i) => ({ slot: i + 1, min: 0, max: top, fits: (x) => !top || x.eff <= top }));
+  if (menu && !list.some(slots[0].fits)) throw noFit(list, caps.length ? caps : [0]);
+  const r = await ai('meal', { mood: S.scene.mood, people: S.scene.people, courses: Object.fromEntries(want), foods_columns: ['id', 'name', 'note', 'price', 'mark'], foods: all.map((x) => [x.id, x.title, x.note, (x.prices[0] || {}).amount || '', x.mark ? 'highlighted by the menu' : '']), max: top || 'no limit', kind_of_drink: S.kind === '0%' ? 'no alcohol' : S.kind, drinks_columns: ['id', 'name', 'kind', 'note', 'price', 'mark'], drinks: forAI(list.filter(slots[0].fits)), ...context() });
+  const got = Array.isArray(r.courses) ? r.courses : r.rows || [], used = new Set(), k = withService(); let cost = 0;
+  const lined = want.map(([w], i) => got.find((g) => norm(g.course).startsWith(w.slice(0, 5))) || got[i] || {}), qs = [];
+  lined.forEach((g, i) => { const one = buildSlots([{ ...g, slot: 1 }], [{ ...slots[i], slot: 1 }], list.filter((x) => !used.has(x.r.id)))[0]; if (!one) return; used.add(now(one).id); (g.dishes || []).slice(0, want[i][1]).forEach((id) => { const f = all.find((x) => x.id === id); if (f && !one.dishes.includes(f.title)) { one.dishes.push(f.title); cost += ((f.prices[0] || {}).amount || 0) * k; } }); one.dishWhy = String(g.dish_why || ''); if (one.dishes.length) qs.push(one); });
+  if (!qs.length) throw new Error(SAY.unclear);
+  const nm = { starters: ['starter', 'starters'], mains: ['main', 'mains'], desserts: ['dessert', 'desserts'] }, t = listing(want.map(([w, n]) => (NUM[n] || n).toString().toLowerCase() + ' ' + nm[w][n === 1 ? 0 : 1]));
+  T.plan = { type: 'meal', title: t[0].toUpperCase() + t.slice(1), slots: qs, left: [], tip: String(r.tip || ''), checked: '', svc: service(), menu, food: cost };
+  keep(); if (still()) go('plan'); if (menu) check(T.plan);
+}
+
+// read the chosen drinks a second time, from the photos
+async function check(P) {
+  const opts = P.slots.flatMap((q) => q.options), pages = [...new Set(P.slots.map((q) => now(q).photo).concat(opts.map((o) => o.photo)))].filter((n) => S.menu.photos.has(n)).slice(0, 5), items = opts.filter((o) => pages.includes(o.photo));
+  if (!items.length) { P.checked = 'no'; planBox(); return; }
+  P.checked = 'busy'; planBox();
+  try {
+    const r = await ai('confirm', { items: items.map((o) => ({ id: o.id, name: o.name, photo: o.photo })) }, pages.sort((a, b) => a - b).map((n) => ({ label: 'Photo ' + n, data: S.menu.photos.get(n) })));
+    (r.items || r.rows || []).forEach((c) => {
+      const o = items.find((x) => x.id === c.id); if (!o || c.found === false) return; const got = (c.prices || []).map((p) => money(p.amount)).filter((n) => n > 0), y = year(c.vintage);
+      if (got.length) { o.twice = got.includes(o.price); if (!o.twice) o.other = got.slice().sort((a, b) => Math.abs(a - o.price) - Math.abs(b - o.price))[0]; }
+      if (y && o.vintage && y !== o.vintage) o.year2 = y; if (c.red === true) o.gone = true;
+    });
+    P.slots.forEach((q) => { if (!now(q).gone) return; const out = now(q).name, busy = P.slots.map((z) => now(z).id), k = q.options.findIndex((o) => !o.gone && !busy.includes(o.id)); if (k >= 0) { q.at = k; P.swapped = out + ' looks crossed out, so I swapped it.'; } });
+    P.checked = 'yes';
+  } catch (e) { P.checked = 'no'; }
+  if (P === S.trip.plan) { keep(); planBox(); }
+}
+function questions(P) {
+  const q = [], un = P.slots.map(now).filter((o) => o.unsure);
+  P.slots.map(now).forEach((o) => { if (o.gone) q.push('is ' + o.name + ' still available?'); else if (o.other) q.push('is ' + o.name + ' ' + peso(o.price) + ' or ' + peso(o.other) + '?'); else if (o.clash) q.push('is ' + o.name + ' ' + peso(o.clash[0]) + ' or ' + peso(o.clash[1]) + '?'); else if (o.year2) q.push('is ' + o.name + ' the ' + o.vintage + ' or the ' + o.year2 + '?'); });
+  if (un.length) q.push(un.length === 1 ? 'what size do you get for ' + peso(un[0].price) + '?' : 'which price is for which size?');
+  return q.slice(0, 2);
+}
+
+// ---------------------------------------------------------------- the other jobs
+async function findFood(still, menuToo) {
+  const f = S.food; if (!f.text.trim()) throw new Error('Type a drink, or photograph the bottle.');
+  const list = menuToo ? foods() : [], r = await ai('food', { drink: f.text.trim(), foods_columns: ['id', 'name', 'note'], foods: list.map((x) => [x.id, x.title, x.note]), ...context() });
+  const three = (a) => (Array.isArray(a) ? a : []).slice(0, 3).map((x) => ({ dish: String(x.dish || (list.find((y) => y.id === x.id) || {}).title || ''), why: String(x.why || '') })).filter((x) => x.dish);
+  const d = r.drink || {}; f.res = { name: String(d.name || f.text), profile: String(d.profile || ''), style: String(d.style || ''), kind: d.kind || 'wine', glass: glassOf(d.glass, d.kind), sets: [three(r.ordering), three(r.cooking), three(r.snacking)], menu: three(r.menu) };
+  if (!f.res.sets.some((s) => s.length)) { f.res = null; throw new Error(SAY.unclear); }
+  f.mode = 0; keep(); if (still()) render();
+}
+async function readBottle(files) {
+  await work('food', async () => { const im = await Promise.all(files.slice(0, 3).map(async (x, i) => ({ label: 'Photo ' + (i + 1), data: jpeg(await canvas(x, 1600)) }))), r = await ai('bottles', null, im), d = (r.drinks || r.rows || []).map((x) => String(x.name || '')).filter(Boolean); if (!d.length) throw new Error('I couldn’t read a label. Type the name instead.'); S.food.found = d.length > 1 ? d.slice(0, 8) : []; S.food.text = d[0]; S.food.res = null; render(); });
+}
+async function setScene(still) {
+  const s = S.scene; if (!s.mood.trim()) throw new Error('Say a little about the mood first.');
+  const r = await ai('scene', { mood: s.mood, kind_of_drink: S.kind === '0%' ? 'no alcohol' : S.kind, ...context() }), o = (r.options || r.rows || []).filter((x) => x && x.name).slice(0, 3);
+  if (!o.length) throw new Error(SAY.unclear);
+  s.res = { options: o.map((x) => ({ ...x, glass: glassOf(x.glass, x.kind) })), food: String(r.food || '') }; s.pick = 0; keep(); if (still()) render();
+}
+async function askIt(still) {
+  const a = S.ask, q = a.q.trim(); if (!q) throw new Error('Type a question first.');
+  const P = S.trip.plan, r = await ai('ask', { question: q, earlier: a.log.slice(-3).map((x) => ({ question: x.q, answer: x.a })), dishes: S.trip.dishes, plan: P ? P.slots.map((s) => ({ dishes: s.dishes, drink: now(s).name, price: now(s).price })) : [], menu_columns: ['name', 'kind', 'note', 'prices'], menu: rows().filter((x) => !x.crossed).slice(0, 260).map((x) => [(x.title + ' ' + x.vintage).trim(), x.kind, x.note, x.prices.map((p) => (p.for + ' ' + p.amount).trim()).join(', ')]), ...context() }, a.photo ? [{ label: 'Photo 1', data: a.photo }] : []);
+  if (!r.answer) throw new Error(SAY.unclear);
+  a.log.push({ q, a: String(r.answer), picks: (r.picks || []).slice(0, 3).map((p) => ({ name: String(p.name || ''), why: String(p.why || '') })).filter((p) => p.name) }); a.q = ''; a.photo = null; if (still()) render();
+}
+
+// ---------------------------------------------------------------- the log
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const day = (s) => { const d = new Date(s + 'T12:00:00'); return isNaN(d) ? s : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }) }); };
+const typeOf = (k) => ({ wine: 'Wine', beer: 'Beer', cocktail: 'Cocktail', spirit: 'Cocktail', soft: 'Soft' }[k] || 'Dish');
+function saveNight(n) { const i = S.nights.findIndex((x) => x.id === n.id); if (i < 0) S.nights.unshift(n); else S.nights[i] = n; store.set('nights', S.nights); later('save', n.id); }
+function logNight(place, items) { const seen = new Set(), n = { id: 'n' + Date.now().toString(36), date: today(), place, note: '', items: items.filter((x) => x.name && !seen.has(norm(x.name)) && seen.add(norm(x.name))) }; saveNight(n); S.night = n.id; return n; }
+const unrated = () => S.nights.find((n) => n.items.some((i) => !i.again));
+
+// ---------------------------------------------------------------- shared pieces
+const go = (v) => { if (location.hash === '#' + v) render(); else location.hash = v; };
+const toast = (t) => { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { e.hidden = true; }, 3800); };
+const head = (title, sub, back) => h`<header>${back && h`<a class="back" href="#${back}" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>`}<h1>${title}</h1>${sub && h`<p>${sub}</p>`}</header>`;
+const TAB = [['home', 'Pick', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/>'], ['log', 'Log', '<path d="M10 2h4v6l2 3v11H8V11l2-3zM8 14h8"/>'], ['taste', 'Taste', '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/>']];
+const tabs = (on) => h`<nav class="tabs" aria-label="Main">${TAB.map(([v, n, d]) => h`<a href="#${v}"${raw(v === on ? ' aria-current="page"' : '')}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${raw(d)}</svg>${n}</a>`)}</nav>`;
+const press = (on) => raw(' aria-pressed="' + !!on + '"');
+const types = () => h`<div class="types" role="group" aria-label="Kind of drink">${Object.entries(ICON).map(([n, d]) => h`<button type="button" data-do="kind:${n}" aria-label="${n === '0%' ? 'No alcohol' : n}"${press(S.kind === n)}><svg width="27" height="34" viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>${n}</button>`)}</div>`;
+const seg = (act, names, on) => h`<div class="seg" role="group">${names.map((n, i) => h`<button type="button" data-do="${act}:${i}"${press(on === i)}>${n}</button>`)}</div>`;
+const stepper = (act, n, label) => h`<div class="step"><button type="button" data-do="${act}:-1" aria-label="Fewer ${label}">−</button><output id="o-${act.replace(':', '-')}" aria-live="polite">${n}</output><button type="button" data-do="${act}:1" aria-label="More ${label}">+</button></div>`;
+const photo = (act, label, cls = 'line', many = true) => h`<label class="${cls}"><input class="hid" type="file" accept="image/*"${raw(many ? ' multiple' : '')} data-files="${act}">${label}</label>`;
+const main = (name, idle, doing, off) => h`${S.err[name] && h`<p class="err" role="alert">${S.err[name]}</p>`}<button type="button" class="solid${S.busy === name ? ' busy' : ''}" data-do="${name}"${raw(S.busy === name || off ? ' disabled' : '')}>${S.busy === name ? doing : idle}</button>`;
+let footNow = null; const foot = () => { const e = $('#foot'); if (e && footNow) e.innerHTML = val(footNow()); };
+const withFoot = (fn, cls = '') => { footNow = fn; return h`<div class="foot ${cls}" id="foot">${fn()}</div>`; };
+const field = (key, v, ph, label, more = '') => h`<input type="text" data-in="${key}" value="${v}" placeholder="${ph}" aria-label="${label || ph}" autocomplete="off"${raw(more)}>`;
+
+// ---------------------------------------------------------------- the menu photos, shown on two screens
+function menuState() {
+  const M = S.menu, done = M.groups.filter((g) => g.state === 'done').reduce((n, g) => n + g.pages.length, 0), bad = M.groups.filter((g) => g.state === 'failed'), all = rows();
+  const page = h`<svg width="46" height="58" viewBox="0 0 46 58" aria-hidden="true"><path d="M2 2H44V56H2Z" fill="var(--arch)" stroke="var(--gl)" stroke-width="2"/><path d="M9 14H26M9 23H30M9 32H24M9 41H29" stroke="var(--gl)" stroke-width="2.5"/><path d="M34 14H38M34 23H38M34 32H38M34 41H38" stroke="var(--brass2)" stroke-width="2.5"/></svg>`;
+  if (!M.pages) return h`${photo('menu', 'Photograph the menu')}<p class="soft small">One photo for each page. Add dishes below while it reads. No menu? Skip this and I’ll suggest drinks you can buy.</p>`;
+  if (reading()) return h`<div class="menu">${page}<div><b>${done ? count(done, 'page') + ' of ' + M.pages + ' read' : 'Reading ' + count(M.pages, 'page')}</b><span class="soft small" style="display:block">${M.look === 'busy' ? 'Checking for crossed-out drinks' : 'Add your dishes while you wait'}</span></div></div><div class="bar" role="progressbar" aria-label="Pages read" aria-valuenow="${done}" aria-valuemax="${M.pages}"><i style="width:${Math.max(6, 100 * done / M.pages)}%"></i></div>`;
+  const d = all.filter((r) => r.kind !== 'food'), f = all.length - d.length, gone = d.filter((r) => r.crossed).length, two = d.filter((r) => { const o = offer(r, 'glass'); return !r.crossed && o && o.unsure; }).length, notes = [];
+  bad.forEach((g) => notes.push(h`<p><b>${g.pages.length > 1 ? 'Pages ' + g.pages[0] + ' to ' + g.pages[g.pages.length - 1] : 'Page ' + g.pages[0]} didn’t load.</b> ${g.err}</p>`));
+  if (gone) notes.push(h`<p><b>${count(gone, 'drink is', 'drinks are')} crossed out,</b> so I’ll skip ${gone === 1 ? 'it' : 'them'}.</p>`);
+  if (M.look === 'failed') notes.push(h`<p><b>Crossed-out drinks</b> were only checked once, so ask before you order.</p>`);
+  if (two) notes.push(h`<p><b>${count(two, 'drink shows', 'drinks show')} two prices with no sizes.</b> I’ll treat the lower one as the glass.</p>`);
+  const p = M.groups.flatMap((g) => g.problems || []); if (p.length) notes.push(h`<p><b>Gemini noticed:</b> ${p.slice(0, 2).join(' ')}</p>`);
+  return h`<div class="menu">${page}<div><b>${bad.length ? done + ' of ' + count(M.pages, 'page') + ' read' : count(M.pages, 'page') + ' read'}</b><span class="soft small" style="display:block">${listing([d.length && count(d.length, 'drink'), f && count(f, 'dish', 'dishes')].filter(Boolean)) || 'Nothing found'}</span></div>${photo('menu', 'Add page', 'line short')}</div>
+${notes.length ? h`<div class="note"><h2>${words(notes.length, 'thing')} to check</h2>${notes}</div>` : ''}<div class="row"><a class="link" href="#menu" style="display:flex;align-items:center">See what I read</a>${bad.length ? h`<button class="link r" type="button" data-do="retry">Try those pages again</button>` : h`<button class="link r" type="button" data-do="reset">Start over</button>`}</div>`;
+}
+function menuBox() { ROWS = null; const e = $('#menuBox'); if (e) e.innerHTML = val(menuState()); const t = $('#checkTitle h1'); if (t) t.textContent = checkTitle(); const f = $('#fromMenu'); if (f) f.innerHTML = val(fromMenu()); foot(); }
+const checkTitle = () => (S.menu.pages && !reading() ? 'Check what I read' : 'What are you eating?');
+const fromMenu = () => (foods().length && !reading() ? h`<button class="link" type="button" data-do="pickDish">Choose dishes from the menu</button>` : '');
+const dishBox = () => h`${S.trip.dishes.length ? h`<div class="chips">${S.trip.dishes.map((d, i) => h`<span class="chip">${d}<button type="button" data-do="undish:${i}" aria-label="Remove ${d}">×</button></span>`)}</div>` : ''}`;
+const capNote = () => { const c = parseCaps(S.trip.caps); return c.length > 1 ? count(c.length, 'drink') + ', one up to each of ' + listing(c.map(peso)) : 'For different limits, type 4000, 6000, 8000'; };
+const budget = (meal) => h`<section><h2 id="lb-order">Order by the</h2>${seg('order', ['Glass', 'Bottle', 'Either'], ['glass', 'bottle', 'either'].indexOf(S.trip.order))}</section>
+<section><h2>Most I’d pay for each</h2>${field('caps', S.trip.caps, 'No limit', 'Most I’d pay for each drink', ' inputmode="text"')}${!meal && h`<p class="soft small" id="capNote">${capNote()}</p>`}</section>`;
+
+// ---------------------------------------------------------------- a plan
+const pickCard = (q, i) => { const o = now(q), busy = S.trip.plan.slots.map((z) => now(z).id || now(z).name), many = q.options.some((x) => !x.gone && !busy.includes(x.id || x.name)); return h`<li class="pick">${arch(GLASS[o.glass][0], 62)}<div><h3 class="d">${q.dishes.length ? listing(q.dishes) : 'Good with everything'}</h3>${q.dishWhy && h`<p class="soft small" style="margin-bottom:10px">${q.dishWhy}</p>`}<div class="in"><b class="n">${o.name}${o.vintage ? ' ' + o.vintage : ''}</b><span class="w">${o.why}</span>${o.other ? h`<span class="w"><b>Check the price.</b> I also read ${peso(o.other)}.</span>` : o.clash ? h`<span class="w"><b>Check the price.</b> Another page says ${peso(o.clash[0] === o.price ? o.clash[1] : o.clash[0])}.</span>` : ''}${o.year2 ? h`<span class="w"><b>Check the year.</b> I also read ${o.year2}.</span>` : ''}<div class="row">${o.price ? h`<span><b class="p">${peso(o.price)}</b> <span class="soft small">${o.label === 'One' ? '' : o.label.toLowerCase()}</span></span>` : h`<span></span>`}${many ? h`<button class="link" type="button" data-do="swap:${i}" aria-label="Swap ${o.name}">Swap</button>` : ''}</div></div></div></li>`; };
+function planBody(P) {
+  const st = { busy: 'Reading these prices a second time.', yes: P.slots.map(now).some((o) => o.other || o.year2 || o.clash) ? '' : P.slots.map(now).every((o) => o.twice) ? 'Prices read twice, and they match.' : '', no: '' }[P.checked];
+  return h`${st && h`<p class="soft" style="text-align:center" role="status">${st}</p>`}${P.swapped && h`<p class="note">${P.swapped}</p>`}<ul style="display:grid;gap:30px">${P.slots.map(pickCard)}</ul>${P.left.length ? h`<p class="note">I didn’t match ${listing(P.left)}. Tap Try again to include ${P.left.length === 1 ? 'it' : 'them'}.</p>` : ''}${P.tip && h`<p class="note">${P.tip}</p>`}`;
+}
+const costLine = (P) => { const o = P.slots.map(now), sum = o.reduce((n, x) => n + (x.eff || 0), 0), add = ruleOn('Include the service charge') && P.svc ? ', with ' + P.svc + '% service' : ''; if (!sum) return ''; return P.type === 'meal' && P.food ? 'Food ' + peso(P.food) + ' and drinks ' + peso(sum) + add : 'One of each is ' + peso(sum) + add; };
+function planBox() { const P = S.trip.plan, e = $('#planBox'); if (!e || !P) return; e.innerHTML = val(planBody(P)); const c = $('#cost'); if (c) c.textContent = costLine(P); }
+
+// ---------------------------------------------------------------- screens
+const VIEW = {
+  home() {
+    const u = unrated(), P = S.trip.plan;
+    return h`<h1 style="text-align:center;font-size:37px;line-height:1.08;padding:26px 20px 18px">What’s already decided?</h1>
+<div class="niches">${[['check', clocheArt, 'The food', 'Find a drink'], ['food', backbar, 'The drink', 'Find the food'], ['scene', emptyArt, 'Nothing yet', 'Plan both']].map(([v, a, b, c]) => h`<a class="niche" href="#${v}">${arch(a, 26)}<b>${b}</b><span>${c}</span></a>`)}</div>
+<div class="main" style="padding-top:18px;gap:18px">${!S.conn.url ? h`<div class="note"><h2>One step first</h2><p>Connect the app to your Google Sheet. It takes a minute.</p><a class="solid" href="#connect">Connect</a></div>` : S.old ? h`<div class="note"><h2>Your Apps Script is out of date</h2><p>Paste in the newest Code.gs, then deploy it as a new version.</p></div>` : ''}
+<section><h2>In the mood for</h2>${types()}</section>
+<form class="join" data-form="ask">${field('ask', S.ask.q, 'Or just ask', 'Ask anything')}<button class="line short" type="submit">Ask</button></form>
+<div>${P ? h`<a class="row" href="#plan" style="min-height:48px;text-decoration:none"><span>${P.title}</span><span class="link" style="display:flex;align-items:center">Open</span></a>` : ''}${u ? h`<a class="row" href="#log" data-do="open:${u.id}" style="min-height:48px;text-decoration:none"><span>${u.place || day(u.date)}</span><span class="link" style="display:flex;align-items:center">Rate it</span></a>` : ''}</div></div>${tabs('home')}`;
+  },
+  check() {
+    const T = S.trip;
+    return h`<div id="checkTitle">${head(checkTitle(), '', 'home')}</div><div class="main"><section id="menuBox">${menuState()}</section>
+<section><h2>You’re having</h2><div id="dishBox">${dishBox()}</div><form class="join" data-form="dish"><input type="text" id="dish" placeholder="Add a dish" aria-label="Add a dish" autocomplete="off" enterkeyhint="done"><button class="line short" type="submit">Add</button></form><div id="fromMenu">${fromMenu()}</div></section>
+<section><h2>Drinks to consider</h2>${types()}</section>${budget()}
+<div class="row" id="many"${raw(parseCaps(T.caps).length > 1 ? ' hidden' : '')}><h2>How many drinks</h2>${stepper('n', slotCount(), 'drinks')}</div>
+<section><h2>Where are you?</h2>${field('place', T.place, 'Restaurant or occasion, if you like', 'Restaurant or occasion')}</section></div>
+${withFoot(() => main('match', reading() ? 'Reading the menu' : 'Match the drinks', 'Matching the drinks', reading()))}`;
+  },
+  dishes() {
+    const list = foods();
+    return h`${head('Tap what you’re having', '', 'check')}<div class="main"><div class="chips">${list.map((r) => h`<button class="tap" type="button" data-do="dish:${r.id}"${press(S.trip.dishes.includes(r.title))}>${r.title}</button>`)}</div></div>${withFoot(() => h`<a class="solid" href="#check">Done</a>`)}`;
+  },
+  menu() {
+    const q = norm(S.list.q), all = rows(), list = all.filter((r) => (S.list.show === 'All' || (S.list.show === 'Crossed out' ? r.crossed : r.ask)) && (!q || q.split(' ').every((w) => norm(r.title + ' ' + r.vintage + ' ' + r.note).includes(w))));
+    return h`${head('What I read', 'Tap a drink if I got its status wrong.', S.back === 'scene' ? 'scene' : 'check')}<div class="main">${field('find', S.list.q, 'Search', 'Search the menu')}${seg('show', ['All', 'Crossed out', 'To check'], ['All', 'Crossed out', 'To check'].indexOf(S.list.show))}<ul class="list" id="rows">${rowList(list)}</ul></div>`;
+  },
+  plan() {
+    const P = S.trip.plan; if (!P) return h`${head('No plan yet', '', 'home')}<div class="main"><p style="text-align:center">Pick some food or a mood first.</p><a class="solid" href="#home">Start</a></div>`;
+    const back = P.type === 'meal' ? 'scene' : 'check', job = P.type === 'meal' ? 'plan' : 'match';
+    return h`${head(P.title, '', back)}<p class="soft" id="cost" style="text-align:center;padding:7px 20px 0">${costLine(P)}</p><div class="main" id="planBox">${planBody(P)}</div>
+${withFoot(() => h`${S.err[job] && h`<p class="err" role="alert">${S.err[job]}</p>`}<button type="button" class="line${S.busy === job ? ' busy' : ''}" data-do="${job}"${raw(S.busy === job ? ' disabled' : '')}>${S.busy === job ? 'Choosing' : 'Try again'}</button>${P.menu ? h`<a class="solid" href="#server">Show the server</a>` : h`<button class="solid" type="button" data-do="ordered">We had this</button>`}`, 'two')}`;
+  },
+  server() {
+    const P = S.trip.plan; if (!P) return VIEW.plan(); const o = P.slots.map(now), q = questions(P), food = P.type === 'meal' ? P.slots.flatMap((s) => s.dishes) : [];
+    return h`<main class="serve"><h1>${o.length + food.length === 1 ? 'This one, please' : 'One of each, please'}</h1><ul>${food.map((d) => h`<li>${d}</li>`)}${o.map((x) => h`<li>${x.name}${x.vintage ? ' ' + x.vintage : ''}<span>${x.label === 'One' ? '' : x.label + (x.price ? ', ' : '')}${x.price ? peso(x.price) : ''}</span></li>`)}</ul>${q.length ? h`<p><b>${q.length > 1 ? 'Two questions:' : 'One question:'}</b> ${q.join(' And ')}</p>` : ''}</main>
+<div class="foot two"><a class="line" href="#plan">Back to plan</a><button class="solid" type="button" data-do="ordered">Ordered</button></div>`;
+  },
+  food() {
+    const f = S.food, r = f.res;
+    if (!r) return h`${head('What are you drinking?', '', 'home')}<div class="main"><section><h2>The drink</h2>${field('drink', f.text, 'Spiced cider mule, Barolo, IPA', 'The drink')}${photo('bottle', 'Photograph the bottle or can')}</section>${f.found.length ? h`<section><h2>Which one?</h2><div class="chips">${f.found.map((n, i) => h`<button class="tap" type="button" data-do="bottle:${i}"${press(f.text === n)}>${n}</button>`)}</div></section>` : ''}</div>${withFoot(() => main('food', 'Find the food', 'Thinking about food'))}`;
+    const names = [r.menu.length ? 'This menu' : 'Ordering', 'Cooking', 'Snacking'], set = f.mode === 0 && r.menu.length ? r.menu : r.sets[f.mode];
+    return h`${head('Food for your drink', '', 'home')}<div class="main"><div class="pick" style="grid-template-columns:112px minmax(0,1fr)"><div style="width:112px">${arch(GLASS[r.glass][0], 62)}</div><div><h2 style="font-size:20px">${r.name}</h2><p class="soft" style="margin-top:6px">${r.profile}</p><button class="link" type="button" data-do="newDrink">Change the drink</button></div></div>
+${seg('mode', names, f.mode)}<ul class="list">${set.map((x, i) => h`<li class="food"><span>${['Best match', f.mode === 0 && r.menu.length ? 'Also good' : 'Easy option', 'Skip'][i]}</span><div><h3 class="d">${x.dish}</h3><p>${x.why}</p></div></li>`)}</ul></div>
+${withFoot(() => h`${S.err.food && h`<p class="err" role="alert">${S.err.food}</p>`}${S.busy === 'food' || S.busy === 'foodmenu' ? h`<button class="solid busy" disabled type="button">Reading the food menu</button>` : photo('foodmenu', r.menu.length ? 'Photograph another food menu' : 'Photograph a food menu', 'solid')}`)}`;
+  },
+  scene() {
+    const s = S.scene, c = S.trip.courses, r = s.res;
+    const people = h`<div class="row"><h2>People</h2>${stepper('people', s.people, 'people')}</div>`;
+    return h`${head('Set the scene', '', 'home')}<div class="main"><textarea rows="2" data-in="mood" aria-label="Describe the mood" placeholder="Humid evening, food on the grill, nothing too heavy">${s.mood}</textarea>${seg('where', ['At home', 'At a restaurant'], s.where)}
+${s.where ? h`<section id="menuBox">${menuState()}</section>${people}<div class="row"><h2>Starters</h2>${stepper('course:starters', c.starters, 'starters')}</div><div class="row"><h2>Mains</h2>${stepper('course:mains', c.mains, 'mains')}</div><div class="row"><h2>Desserts</h2>${stepper('course:desserts', c.desserts, 'desserts')}</div><section><h2>Drinks to consider</h2>${types()}</section>${budget(true)}<section><h2>Where are you?</h2>${field('place', S.trip.place, 'Restaurant, if you like', 'Restaurant')}</section>`
+    : h`${people}<div class="row"><h2>Drinks each</h2>${stepper('each', s.each, 'drinks each')}</div><section><h2>Drinks to consider</h2>${types()}</section><div id="sceneBox">${sceneBox()}</div>`}</div>
+${withFoot(() => (s.where ? main('plan', reading() ? 'Reading the menu' : 'Plan the meal', 'Planning the meal', reading()) : r ? h`${S.err.scene && h`<p class="err" role="alert">${S.err.scene}</p>`}<button class="line${S.busy === 'scene' ? ' busy' : ''}" type="button" data-do="scene"${raw(S.busy === 'scene' ? ' disabled' : '')}>${S.busy === 'scene' ? 'Choosing' : 'Try again'}</button><a class="solid" href="#shop">Shopping list</a>` : main('scene', 'Suggest drinks', 'Choosing drinks')), !s.where && r ? 'two' : '')}`;
+  },
+  shop() {
+    const s = S.scene, o = s.res && s.res.options[s.pick]; if (!o) return VIEW.scene(); const n = s.people * s.each, list = shopping(o, n);
+    return h`${head('To buy', o.name + ' for ' + s.people + ', ' + count(s.each, 'drink') + ' each', 'scene')}<div class="main"><ul class="list">${list.map((x) => h`<li><label class="check" style="min-height:28px"><span><b>${x.item}</b>${x.amt && h`<span class="soft"> ${x.amt}</span>`}</span><input type="checkbox"></label></li>`)}</ul>${s.res.food && h`<p class="note"><span><b>Food for it:</b> ${s.res.food}</span></p>`}</div>
+<div class="foot two"><button class="line" type="button" data-do="hadIt">We had this</button><button class="solid" type="button" data-do="share">Share the list</button></div>`;
+  },
+  ask() {
+    const a = S.ask;
+    return h`${head('Just ask', '', 'home')}<div class="main">${a.log.length ? a.log.slice(-6).map((x) => h`<section><p class="soft">${x.q}</p><p style="font-size:19px">${x.a}</p>${x.picks.length ? h`<ul class="list">${x.picks.map((p) => h`<li><h3 class="d" style="font-size:22px">${p.name}</h3><p class="soft">${p.why}</p></li>`)}</ul>` : ''}</section>`) : h`<p class="soft" style="text-align:center">${S.menu.pages ? 'I’ll use the menu you photographed.' : 'Pairings, substitutions, or which bottle to open.'}</p>`}</div>
+${withFoot(() => h`${a.photo ? h`<p class="row"><span>Photo added</span><button class="link" type="button" data-do="nophoto">Remove</button></p>` : ''}<textarea rows="2" data-in="ask" aria-label="Your question" placeholder="Which one suits the duck?">${a.q}</textarea><div style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px">${photo('askphoto', 'Add a photo', 'line', false)}<div style="display:grid;gap:10px">${main('ask', 'Ask', 'Thinking')}</div></div>`)}`;
+  },
+  log() {
+    const n = S.nights.find((x) => x.id === S.night) || unrated() || S.nights[0], rest = S.nights.filter((x) => x !== n);
+    if (!n) return h`${head('Nothing here yet')}<div class="main"><p style="text-align:center">Tap Ordered on a plan and the dishes and drinks show up here to rate.</p>${addForm()}</div>${tabs('log')}`;
+    S.night = n.id;
+    return h`${head(n.items.every((i) => i.again) ? (n.place || day(n.date)) : 'Would you order it again?', n.items.every((i) => i.again) ? (n.place ? day(n.date) : '') : [n.place, day(n.date)].filter(Boolean).join(', '))}<div class="main">${n.items.map((it, i) => rateRow(it, i))}${field('note', n.note, 'Anything to remember?')}${addForm()}<div class="row"><span class="soft small" id="sync">${syncText()}</span><button class="link r" type="button" data-do="drop:${n.id}">${S.sure === n.id ? 'Tap again to delete' : 'Delete this night'}</button></div>
+${rest.length ? h`<section><h2>Other nights</h2><ul class="list">${rest.slice(0, 40).map((x) => h`<li style="padding:0"><a class="row" href="#log" data-do="open:${x.id}" style="min-height:56px;text-decoration:none"><span><b>${x.place || count(x.items.length, 'item')}</b><span class="soft small" style="display:block">${day(x.date)}</span></span><span class="soft small">${x.items.some((i) => !i.again) ? 'Not rated' : count(x.items.filter((i) => i.again === 'Again').length, 'keeper')}</span></a></li>`)}</ul></section>` : ''}</div>${tabs('log')}`;
+  },
+  taste() {
+    const t = tasteOf(S.nights), top = t.all.filter((x) => x.again / x.total >= 0.6).slice(0, 2).map((x) => x.name);
+    return h`${head(top.length ? top.join(' and ') : 'Your taste', t.all.length ? '' : 'Rate a few drinks and this fills in.')}<div class="main">
+${t.all.length ? h`<section style="gap:6px"><h2>What you’d order again</h2><ul>${t.all.slice(0, 8).map((x) => h`<li class="taste" style="border-top:1px solid var(--hair)"><span>${x.name}</span><span class="dots" aria-hidden="true">${x.total <= 6 ? Array.from({ length: x.total }, (_, i) => h`<i style="background:${i < x.again ? dotColour(x) : 'transparent'}"></i>`) : ''}</span><span class="soft small">${x.again} of ${x.total}</span></li>`)}</ul></section>` : ''}
+<section style="gap:4px"><h2>Always apply</h2>${S.rules.map((r, i) => h`<label class="check"><span>${r.rule}</span><input type="checkbox" data-rule="${i}"${raw(r.on ? ' checked' : '')}></label>`)}<form class="join" data-form="rule" style="margin-top:6px"><input type="text" id="rule" placeholder="Add a rule" aria-label="Add a rule" autocomplete="off"><button class="line short" type="submit">Add</button></form></section>
+<section><h2>Theme</h2>${seg('theme', ['Auto', 'Light', 'Dark'], ['Auto', 'Light', 'Dark'].indexOf(S.theme))}</section>
+<div class="row"><span class="soft small">${S.conn.url ? 'Connected to your Sheet' : 'Not connected yet'}</span><a class="link r" href="#connect" style="display:flex;align-items:center">${S.conn.url ? 'Change' : 'Connect'}</a></div></div>${tabs('taste')}`;
+  },
+  connect() {
+    return h`${head('Connect your Sheet', '', 'home')}<div class="main"><section><h2>Web app address</h2><input type="url" id="url" value="${S.conn.url}" placeholder="https://script.google.com/macros/s/…/exec" aria-label="Web app address" autocomplete="off"><p class="soft small">Apps Script gives you this when you deploy. It ends in /exec.</p></section><section><h2>Passcode</h2><input type="password" id="pass" value="${S.conn.passcode}" aria-label="Passcode" autocomplete="off"><p class="soft small">The one you chose from the Table Notes menu in your Sheet. Both stay on this phone.</p></section></div>${withFoot(() => main('connect', 'Connect', 'Connecting'))}`;
+  }
+};
+const dotColour = (x) => { const s = norm(x.name); if (x.type === 'Beer') return GLASS[/wheat|wit|weiss|hefe/.test(s) ? 'wheat' : /stout|porter|dark/.test(s) ? 'dark' : /ipa|amber|pale|bock|ale/.test(s) ? 'amber' : 'lager'][1]; if (x.type === 'Wine') return GLASS[/champ|spark|prosecco|cava|cremant/.test(s) ? 'sparkling' : /rose/.test(s) ? 'rose' : /white|blanc|chard|riesl|pinot gri|chenin|albar|semillon|gewurz|viogn|rouss|sancerre|chablis|verment/.test(s) ? 'white' : /pinot|gamay|light|beaujolais|dolcetto/.test(s) ? 'lightred' : 'red'][1]; return GLASS[x.type === 'Soft' ? 'soft' : 'coupe'][1]; };
+const rowList = (list) => (list.length ? list.slice(0, 300).map((r) => h`<li style="padding:0"><button type="button" data-do="cross:${r.id}" style="width:100%;border:0;background:none;padding:12px 0;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;cursor:pointer"><span><b style="${r.crossed ? 'text-decoration:line-through' : ''}">${r.title}${r.vintage ? ' ' + r.vintage : ''}</b><span class="soft small" style="display:block">${[r.crossed ? 'Crossed out' : '', r.ask ? r.ask[0].toUpperCase() + r.ask.slice(1) : '', (r.photos.length > 1 ? 'Pages ' : 'Page ') + listing(r.photos.map(String))].filter(Boolean).join('. ')}</span></span><span style="text-align:right">${r.prices.map((p) => h`<span style="display:block;white-space:nowrap">${p.for && r.prices.length > 1 ? h`<span class="soft small">${p.for} </span>` : ''}${peso(p.amount)}</span>`)}</span></button></li>`) : h`<li class="soft">Nothing to show.</li>`);
+function sceneBox() { const s = S.scene, r = s.res; if (!r) return ''; const n = s.people * s.each; return h`<section><h2>Pick one to pour</h2><ul class="list">${r.options.map((o, i) => h`<li style="padding:0"><button type="button" class="opt" data-do="pour:${i}" aria-pressed="false" style="padding:10px${s.pick === i ? ';outline:2.5px solid var(--ink);outline-offset:-3px' : ''}">${smallArch(o.glass)}<span><h3 class="d">${o.name}</h3><p>${o.why}</p><b>${amounts(o, n)}</b></span></button></li>`)}</ul>${r.food && h`<p class="note"><span><b>Food for all three:</b> ${r.food}</span></p>`}</section>`; }
+const rateRow = (it, i) => { const k = RATE[it.type] || RATE.Dish; return h`<section style="gap:7px"><div class="row" style="align-items:baseline"><h2 style="font-size:20px;overflow-wrap:anywhere">${it.name}</h2><span class="soft small" style="flex:none">${it.type === 'Soft' ? 'No alcohol' : it.type}</span></div><div class="rate" role="group" aria-label="${it.name}">${['Again', 'Fine', 'No'].map((a, j) => h`<button type="button" data-do="rate:${i}:${a}"${press(it.again === a)}><svg width="30" height="38" viewBox="0 0 24 30" aria-hidden="true">${j < 2 && h`<path d="${k[j + 1]}" fill="${it.type === 'Wine' && GLASS ? dotColour({ type: 'Wine', name: (it.style || '') + ' ' + it.name }) : k[3]}"/>`}<path d="${k[0]}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>${a}</button>`)}</div></section>`; };
+const addForm = () => h`<form data-form="add" style="display:grid;gap:8px"><h2>Add something you had</h2><div class="join"><input type="text" id="had" placeholder="Name" aria-label="Name of the dish or drink" autocomplete="off" style="border-right:1.5px solid var(--ink)"><select id="hadType" aria-label="Type" style="width:auto;border-left:0;padding:0 10px">${['Wine', 'Beer', 'Cocktail', 'Soft', 'Dish'].map((t) => h`<option value="${t}"${raw(S.add === t ? ' selected' : '')}>${t === 'Soft' ? 'No alcohol' : t}</option>`)}</select></div><div class="join"><input type="text" id="hadStyle" placeholder="Style, such as Pinot Noir" aria-label="Style" autocomplete="off"><button class="line short" type="submit">Add</button></div></form>`;
+
+let last = '';
+function render() {
+  const v = (location.hash.slice(1) || 'home').split('/')[0], name = VIEW[v] ? v : 'home', y = last === name ? scrollY : 0;
+  if (name === 'menu' && last && last !== 'menu') S.back = last; footNow = null;
+  document.documentElement.style.colorScheme = S.theme === 'Auto' ? '' : S.theme.toLowerCase();
+  const dark = S.theme === 'Dark' || (S.theme === 'Auto' && matchMedia('(prefers-color-scheme: dark)').matches); $('meta[name=theme-color]').content = dark ? '#07241E' : '#E4F0E8';
+  $('#app').innerHTML = val(VIEW[name]()); last = name; scrollTo(0, y);
+  const n = $('.niche svg'); if (n) { const set = () => { const e = $('.niche svg'); if (e) $('.niches').style.setProperty('--shelf', e.getBoundingClientRect().height + 'px'); }; set(); requestAnimationFrame(set); }
+}
+
+// ---------------------------------------------------------------- taps and typing
+const redo = (sel, html) => { const e = $(sel); if (e) e.innerHTML = val(html); };
+const DO = {
+  kind(k) { S.kind = k; document.querySelectorAll('.types button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.do === 'kind:' + k)); },
+  order(i, el) { S.trip.order = ['glass', 'bottle', 'either'][i]; el.parentNode.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b === el)); keep(); }, show(i) { S.list.show = ['All', 'Crossed out', 'To check'][i]; render(); },
+  theme(i) { S.theme = ['Auto', 'Light', 'Dark'][i]; store.set('theme', S.theme); render(); }, mode(i) { S.food.mode = +i; render(); }, where(i) { S.scene.where = +i; keep(); render(); },
+  n(d) { S.trip.n = Math.min(6, Math.max(1, slotCount() + +d)); $('#o-n').textContent = S.trip.n; keep(); },
+  people(d) { S.scene.people = Math.min(30, Math.max(1, S.scene.people + +d)); $('#o-people').textContent = S.scene.people; redo('#sceneBox', sceneBox()); keep(); },
+  each(d) { S.scene.each = Math.min(6, Math.max(1, S.scene.each + +d)); $('#o-each').textContent = S.scene.each; redo('#sceneBox', sceneBox()); keep(); },
+  course(c, d) { const o = S.trip.courses; o[c] = Math.min(5, Math.max(0, o[c] + +d)); $('#o-course-' + c).textContent = o[c]; keep(); },
+  undish(i) { S.trip.dishes.splice(i, 1); dishesChanged(); }, dish(id, el) { const r = foods().find((x) => x.id === id), l = S.trip.dishes, i = l.indexOf(r.title); if (i < 0) l.push(r.title); else l.splice(i, 1); el.setAttribute('aria-pressed', i < 0); keep(); },
+  pickDish() { go('dishes'); }, retry() { S.menu.groups.filter((g) => g.state === 'failed').forEach((g) => { g.problems = []; readGroup(g, S.menu); }); menuBox(); },
+  reset() { S.menu = freshMenu(); S.trip = { ...freshTrip(), order: S.trip.order }; ROWS = null; keep(); render(); },
+  cross(id) { const r = rows().find((x) => x.id === id); S.menu.over[id] = !r.crossed; ROWS = null; keep(); render(); },
+  match() { work('match', match); }, plan() { work('plan', plan); }, food() { work('food', (s) => findFood(s, false)); }, scene() { work('scene', setScene); }, ask() { work('ask', askIt); },
+  swap(i) { const P = S.trip.plan, q = P.slots[i], busy = P.slots.filter((z) => z !== q).map((z) => now(z).id || now(z).name); for (let k = 1; k <= q.options.length; k++) { const j = (q.at + k) % q.options.length, o = q.options[j]; if (!o.gone && !busy.includes(o.id || o.name)) { q.at = j; break; } } P.swapped = ''; keep(); planBox(); const b = document.querySelector('[data-do="swap:' + i + '"]'); if (b) b.focus({ preventScroll: true }); },
+  pour(i) { S.scene.pick = +i; keep(); redo('#sceneBox', sceneBox()); }, bottle(i) { S.food.text = S.food.found[i]; render(); }, newDrink() { S.food.res = null; S.food.found = []; keep(); render(); }, nophoto() { S.ask.photo = null; foot(); },
+  ordered() { const P = S.trip.plan; logNight(S.trip.place, P.slots.flatMap((q) => q.dishes.map((d) => ({ name: d, type: 'Dish', style: '', price: null, again: '' }))).concat(P.slots.map(now).map((o) => ({ name: (o.name + ' ' + (o.vintage || '')).trim(), type: typeOf(o.kind), style: o.style, price: o.price || null, again: '' })))); S.trip = { ...freshTrip(), order: S.trip.order }; S.menu = freshMenu(); ROWS = null; keep(); go('log'); },
+  hadIt() { const s = S.scene, o = s.res.options[s.pick]; logNight('At home', [{ name: o.name, type: typeOf(o.kind), style: o.style || '', price: null, again: '' }]); go('log'); },
+  async share() { const s = S.scene, o = s.res.options[s.pick], t = o.name + ' for ' + s.people + '\n' + shopping(o, s.people * s.each).map((x) => '- ' + x.item + (x.amt ? ', ' + x.amt : '')).join('\n'); try { if (navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); toast('Copied'); } } catch (e) { /* closed the share sheet */ } },
+  rate(i, a) { const n = S.nights.find((x) => x.id === S.night), it = n.items[i]; it.again = it.again === a ? '' : a; document.querySelectorAll('.rate')[i].querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.do === 'rate:' + i + ':' + it.again)); saveNight(n); const e = $('#sync'); if (e) e.textContent = 'Saving'; },
+  open(id) { S.night = id; S.sure = ''; if (location.hash === '#log') { last = ''; render(); } }, drop(id) { if (S.sure !== id) { S.sure = id; render(); return; } S.nights = S.nights.filter((n) => n.id !== id); store.set('nights', S.nights); later('delete', id); S.night = S.sure = ''; last = ''; render(); },
+  connect() { const c = { url: $('#url').value.trim(), passcode: $('#pass').value.trim() }; work('connect', async () => { if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(c.url)) throw new Error('That address doesn’t look right. It starts with https://script.google.com and ends in /exec.'); let j; try { j = await call('hello', {}, c); } catch (e) { if (e.code === 'net' && navigator.onLine) throw new Error('I couldn’t reach that address. In Apps Script, check that the web app’s access is set to Anyone, then copy the address again.'); throw e; } S.conn = c; store.set('conn', c); const mine = S.nights.filter((n) => !j.nights.some((x) => x.id === n.id)); S.nights = mine.concat(j.nights); if (j.rules.length) S.rules = j.rules; store.set('nights', S.nights); store.set('rules', S.rules); mine.forEach((n) => later('save', n.id)); toast('Connected'); go('home'); }); }
+};
+function dishesChanged() { redo('#dishBox', dishBox()); const o = $('#o-n'); if (o) o.textContent = slotCount(); keep(); }
+const TYPE = {
+  caps(v) { S.trip.caps = v; const c = $('#capNote'); if (c) c.textContent = capNote(); const m = $('#many'); if (m) m.hidden = parseCaps(v).length > 1; }, place(v) { S.trip.place = v; }, mood(v) { S.scene.mood = v; }, drink(v) { S.food.text = v; }, ask(v) { S.ask.q = v; },
+  find(v) { S.list.q = v; const q = norm(v); redo('#rows', rowList(rows().filter((r) => (S.list.show === 'All' || (S.list.show === 'Crossed out' ? r.crossed : r.ask)) && (!q || q.split(' ').every((w) => norm(r.title + ' ' + r.vintage + ' ' + r.note).includes(w)))))); },
+  note(v) { const n = S.nights.find((x) => x.id === S.night); n.note = v; saveNight(n); }
+};
+const FORM = {
+  dish() { const e = $('#dish'), l = S.trip.dishes; e.value.split(/[,\n]/).map((x) => x.trim()).filter(Boolean).map((x) => x[0].toUpperCase() + x.slice(1)).forEach((d) => { if (!l.some((x) => norm(x) === norm(d))) l.push(d); }); e.value = ''; dishesChanged(); e.focus(); },
+  ask() { if (!S.ask.q.trim()) return; go('ask'); setTimeout(() => DO.ask(), 60); },
+  rule() { const v = $('#rule').value.trim(); if (!v) return; S.rules.push({ on: true, rule: v }); store.set('rules', S.rules); later('rules', ''); render(); },
+  add() { const v = $('#had').value.trim(), t = $('#hadType').value; if (!v) return; S.add = t; const it = { name: v, type: t, style: t === 'Dish' ? '' : $('#hadStyle').value.trim(), price: null, again: '' }, n = S.nights.find((x) => x.id === S.night); if (n) { n.items.push(it); saveNight(n); } else logNight('', [it]); render(); }
+};
+const FILES = { menu: addPhotos, bottle: readBottle, async askphoto(f) { S.ask.photo = jpeg(await canvas(f[0], 1800)); foot(); }, async foodmenu(f) { await work('foodmenu', async (still) => { S.menu = freshMenu(); ROWS = null; await addPhotos(f); const g = S.menu.groups.find((x) => x.state === 'failed'); if (g) throw new Error(g.err); if (!foods().length) throw new Error('I didn’t find any dishes in that photo.'); await findFood(still, true); }); if (S.err.foodmenu) { S.err.food = S.err.foodmenu; S.err.foodmenu = ''; foot(); } } };
+
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-do]'); if (!b || b.disabled) return; const [n, ...a] = b.dataset.do.split(':'); if (DO[n]) DO[n](...a, b); });
+document.addEventListener('input', (e) => { const k = e.target.dataset.in; if (k && TYPE[k]) { TYPE[k](e.target.value); if (!['find', 'note'].includes(k)) keep(); } });
+document.addEventListener('change', (e) => { const t = e.target; if (t.dataset.files) { const f = [...t.files]; t.value = ''; if (f.length) FILES[t.dataset.files](f); } else if (t.dataset.rule) { S.rules[t.dataset.rule].on = t.checked; store.set('rules', S.rules); later('rules', ''); } });
+document.addEventListener('submit', (e) => { e.preventDefault(); const k = e.target.dataset.form; if (FORM[k]) FORM[k](); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset.in === 'drink') DO.food(); if (e.key === 'Enter' && !e.shiftKey && e.target.tagName === 'TEXTAREA' && e.target.dataset.in === 'ask') { e.preventDefault(); DO.ask(); } });
+addEventListener('hashchange', () => { S.sure = ''; render(); }); addEventListener('online', sync);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
+render(); hello();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
