@@ -1,1 +1,1 @@
-# somm-pal
+# pocket-somm
